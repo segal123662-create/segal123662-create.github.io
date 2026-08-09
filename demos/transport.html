@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מערכת ניהול הסעות — הדגמה | חיים על אוטומט</title>
+<style>
+  :root{
+    --green:#1c8a4b; --green-d:#134a2c; --green-l:#ecfaf1; --green-b:#bbe8cd;
+    --amber:#92400e; --amber-bg:#fef3c7; --gray:#6b7280; --line:#e5e7eb;
+    --navy:#1B3A5C; --gold:#D4AF37;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif; background:#f1f5f4; color:#1f2937; padding:20px 12px; line-height:1.5;}
+  .wrap{max-width:900px; margin:0 auto;}
+  .hero{text-align:center; margin-bottom:20px;}
+  .hero .flower{font-size:44px;}
+  .hero h1{font-size:26px; color:var(--green-d); margin:4px 0;}
+  .hero .sub{color:var(--green); font-weight:600; font-size:15px;}
+  .live{display:inline-flex; align-items:center; gap:7px; margin-top:12px; background:var(--green-l); border:1px solid var(--green-b); color:var(--green-d); font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px;}
+  .live .dot{width:9px; height:9px; border-radius:50%; background:var(--green); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+  .intro{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:18px; font-size:14px; color:#374151;}
+  .intro b{color:var(--green-d);}
+
+  .board{background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 8px 30px rgba(19,74,44,.08);}
+  .board-head{background:var(--green-d); color:#fff; padding:13px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+  .board-head h2{font-size:17px;}
+  .board-head .who{font-size:12px; opacity:.85;}
+  .tabs{display:flex; gap:2px; background:var(--green-l); padding:8px 12px 0; flex-wrap:wrap;}
+  .tab{padding:8px 14px; font-size:13px; font-weight:600; color:var(--gray); border-radius:8px 8px 0 0; cursor:default;}
+  .tab.active{background:#fff; color:var(--green-d); box-shadow:0 -2px 6px rgba(0,0,0,.04);}
+  .tab .badge{background:var(--amber-bg); color:var(--amber); border-radius:10px; padding:0 6px; font-size:11px; margin-right:4px;}
+
+  .board-body{padding:16px;}
+  .col-title{font-weight:700; color:var(--green-d); margin-bottom:10px; font-size:15px; display:flex; align-items:center; gap:8px;}
+  .col-title .count{background:var(--amber-bg); color:var(--amber); border-radius:12px; padding:1px 9px; font-size:12px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px;}
+  .trip{border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff; transition:.2s;}
+  .trip.urgent{border-color:#f5b5b5; background:#fff6f6;}
+  .trip.assigned{border-color:var(--green-b); background:var(--green-l);}
+  .trip .time{font-weight:800; color:var(--green-d); font-size:15px;}
+  .trip .urgent-tag{background:#fde2e2; color:#b91c1c; font-size:11px; font-weight:700; padding:1px 7px; border-radius:8px; margin-right:6px;}
+  .trip .route{font-size:13px; color:#374151; margin:7px 0;}
+  .trip .route div{margin:2px 0;}
+  .trip .meta{font-size:12px; color:var(--gray); margin-bottom:10px;}
+  .trip .assign-btn{width:100%; background:var(--green); color:#fff; border:none; border-radius:9px; padding:9px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;}
+  .trip .assign-btn:hover{background:var(--green-d);}
+  .trip .assigned-row{display:flex; align-items:center; gap:7px; font-size:13px; color:var(--green-d); font-weight:600;}
+  .trip .wa-note{font-size:11px; color:var(--green); margin-top:6px; display:flex; align-items:center; gap:5px;}
+
+  .drv-menu{margin-top:8px; display:none; flex-direction:column; gap:5px;}
+  .drv-menu.open{display:flex;}
+  .drv-menu button{background:#fff; border:1px solid var(--green-b); color:var(--green-d); border-radius:8px; padding:8px; font-size:13px; cursor:pointer; font-family:inherit; text-align:right; transition:.15s;}
+  .drv-menu button:hover{background:var(--green-l);}
+
+  .feat-title{text-align:center; font-size:19px; color:var(--green-d); margin:28px 0 16px; font-weight:700;}
+  .feats{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px;}
+  .feat{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center;}
+  .feat .ic{font-size:26px;}
+  .feat h4{color:var(--green-d); font-size:14px; margin:6px 0 4px;}
+  .feat p{font-size:12px; color:var(--gray);}
+
+  .ai{background:linear-gradient(135deg,var(--green-d),var(--green)); color:#fff; border-radius:16px; padding:22px; margin-top:24px; text-align:center;}
+  .ai h3{font-size:19px; margin-bottom:8px;}
+  .ai p{font-size:14px; opacity:.92; max-width:560px; margin:0 auto 14px;}
+  .ai .chat{background:rgba(255,255,255,.12); border-radius:12px; padding:14px; max-width:420px; margin:0 auto; text-align:right; font-size:13px;}
+  .ai .chat .u{background:rgba(255,255,255,.9); color:var(--green-d); border-radius:10px 10px 2px 10px; padding:7px 11px; margin:6px 0 6px auto; max-width:80%; width:fit-content;}
+  .ai .chat .b{background:rgba(255,255,255,.2); border-radius:10px 10px 10px 2px; padding:7px 11px; margin:6px auto 6px 0; max-width:85%; width:fit-content;}
+
+  .credit{text-align:center; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); color:var(--gray); font-size:13px;}
+  .credit b{color:var(--navy);}
+  .credit .gold{color:var(--gold);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="flower">🌺</div>
+    <h1>מערכת ניהול הסעות — שיח סוד</h1>
+    <div class="sub">ניהול מלא מקצה לקצה · רכז · סדרן · נהג · סוכן AI</div>
+    <div class="live"><span class="dot"></span> מערכת חיה — פעילה כיום בארגון אמיתי</div>
+  </div>
+
+  <div class="intro">
+    <b>מה זה:</b> מערכת שהחליפה ניהול הסעות ידני (טלפונים, פתקים, אקסל) בפלטפורמה דיגיטלית אחת. רכזים מזמינים נסיעות, סדרן משבץ נהג לכל נסיעה, ונהגים מקבלים סידור עבודה — הכל בזמן אמת, עם התראות אוטומטיות בוואטסאפ.
+    <br><br>
+    <b>ההדגמה למטה:</b> מסך הסדרן — לב המערכת. הנתונים כאן לדוגמה בלבד. נסו לשבץ נהג לנסיעה ותראו מה קורה. 👇
+  </div>
+
+  <!-- ===== לוח הסדרן ===== -->
+  <div class="board">
+    <div class="board-head">
+      <h2>🗂️ לוח הסדרן</h2>
+      <span class="who">מחובר כ: סדרן · יום ג', 22.7</span>
+    </div>
+    <div class="tabs">
+      <div class="tab active">ממתינים לשיבוץ <span class="badge" id="pendingCount">3</span></div>
+      <div class="tab">היום</div>
+      <div class="tab">עתידיות</div>
+      <div class="tab">היסטוריה</div>
+      <div class="tab">מסלולים קבועים</div>
+    </div>
+    <div class="board-body">
+      <div class="col-title">נסיעות שממתינות לשיבוץ נהג <span class="count" id="colCount">3</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <!-- ===== יכולות ===== -->
+  <div class="feat-title">מה המערכת יודעת לעשות</div>
+  <div class="feats">
+    <div class="feat"><div class="ic">📋</div><h4>רכזים</h4><p>מזמינים נסיעה עם כתובות, נעיצת סיכה במפה, נוסעים ומעלון</p></div>
+    <div class="feat"><div class="ic">🎯</div><h4>סדרן</h4><p>משבץ נהג פנימי, דרייבר חיצוני או מונית — במבט אחד</p></div>
+    <div class="feat"><div class="ic">🚗</div><h4>נהגים</h4><p>סידור עבודה יומי, ניווט בוויז, וסימון נסיעה כבוצעה</p></div>
+    <div class="feat"><div class="ic">🗺️</div><h4>מפות</h4><p>נעיצת כתובת במפה וקישורי ניווט ישירים לנהג</p></div>
+    <div class="feat"><div class="ic">💬</div><h4>התראות</h4><p>הודעות וואטסאפ אוטומטיות לנהגים ולרכזים</p></div>
+    <div class="feat"><div class="ic">📊</div><h4>ניהול</h4><p>ייצוא לאקסל, ניהול משתמשים, מסלולים קבועים</p></div>
+  </div>
+
+  <!-- ===== הסוכן החכם ===== -->
+  <div class="ai">
+    <h3>🤖 ומעל הכל — סוכן AI חכם בוואטסאפ</h3>
+    <p>אפשר לנהל את המערכת בשיחה טבעית — אפילו בהודעה קולית. הסוכן מבין, מבצע, ותמיד מבקש אישור לפני פעולה.</p>
+    <div class="chat">
+      <div class="u">🎤 "תשבץ את דני לנסיעה של 14:00 לבית החולים"</div>
+      <div class="b">מצאתי נסיעה ב-14:00 לבית החולים. לשבץ את דני כהן? (כן / לא)</div>
+      <div class="u">כן</div>
+      <div class="b">✅ בוצע. דני קיבל התראה בוואטסאפ עם פרטי הנסיעה וקישור ניווט.</div>
+    </div>
+  </div>
+
+  <div class="credit">
+    נבנה על ידי <b>חיים על אוטומט</b> · <span class="gold">מערכות חכמות לעסקים</span><br>
+    <span style="font-size:12px;">מערכת אמיתית ומלאה — הדגמה זו מציגה את היכולות עם נתונים לדוגמה בלבד</span>
+  </div>
+
+</div>
+
+<script>
+const trips = [
+  {id:1, time:"09:30", urgent:false, from:"רח' הרצל 12, פתח תקווה", to:"מרפאת כללית, ז'בוטינסקי 45", pax:1, lift:false, coord:"רכז: משה"},
+  {id:2, time:"11:00", urgent:true,  from:"בית הדיירים, שיח סוד", to:"בית חולים בילינסון", pax:2, lift:true,  coord:"רכז: רותי"},
+  {id:3, time:"14:15", urgent:false, from:"רח' ויצמן 8, בני ברק", to:"מכון פיזיותרפיה, ירושלים 30", pax:1, lift:false, coord:"רכז: יעקב"},
+];
+const drivers = ["דני כהן (רכב 4 מקומות)","אבי לוי (מעלון ♿)","📱 דרייבר חיצוני","🚕 גט-טקסי"];
+
+const grid = document.getElementById('grid');
+function render(){
+  grid.innerHTML='';
+  const pending = trips.filter(t=>!t.assignedTo);
+  document.getElementById('pendingCount').textContent = pending.length;
+  document.getElementById('colCount').textContent = pending.length;
+  if(pending.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1; text-align:center; color:#1c8a4b; padding:30px; font-weight:600;">🎉 כל הנסיעות שובצו! היומן מסודר.</div>';
+  }
+  trips.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='trip'+(t.assignedTo?' assigned':(t.urgent?' urgent':''));
+    if(t.assignedTo){
+      el.innerHTML=`
+        <div class="time">${t.time}</div>
+        <div class="route"><div>🟢 ${t.from}</div><div>🔴 ${t.to}</div></div>
+        <div class="assigned-row">✅ שובץ: ${t.assignedTo}</div>
+        <div class="wa-note">💬 התראה נשלחה בוואטסאפ עם קישור ניווט</div>`;
+    } else {
+      el.innerHTML=`
+        <div><span class="time">${t.time}</span>${t.urgent?'<span class="urgent-tag">דחוף</span>':''}</div>
+        <div class="route"><div>🟢 ${t.from}</div><div>🔴 ${t.to}</div></div>
+        <div class="meta">${t.pax} נוסעים${t.lift?' · ♿ מעלון':''} · ${t.coord}</div>
+        <button class="assign-btn" onclick="toggleMenu(${t.id})">🎯 שבץ נהג</button>
+        <div class="drv-menu" id="menu-${t.id}">
+          ${drivers.map(d=>`<button onclick="assign(${t.id},'${d}')">${d}</button>`).join('')}
+        </div>`;
+    }
+    grid.appendChild(el);
+  });
+}
+function toggleMenu(id){ document.getElementById('menu-'+id).classList.toggle('open'); }
+function assign(id, driver){
+  const t=trips.find(x=>x.id===id);
+  t.assignedTo = driver.replace(/[📱🚕♿]/g,'').replace(/\(.*\)/,'').trim();
+  render();
+}
+render();
+</script>
+</body>
+</html>

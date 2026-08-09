@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומן הזמנת פגישות — הדגמה | חיים על אוטומט</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy-d:#0B1E33; --gold:#D4AF37; --gold-l:#E9C75E; --teal:#2BB3A3;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f4f6f9; --card:#fff;
+    --ok:#059669; --ok-bg:#ecfdf5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; padding:18px 12px 50px;}
+  .wrap{max-width:880px; margin:0 auto;}
+
+  .hero{text-align:center; margin-bottom:16px;}
+  .hero h1{font-size:27px; color:var(--navy); font-weight:800;}
+  .hero .s{color:var(--teal); font-weight:600; font-size:15px; margin-top:3px;}
+  .badge{display:inline-flex; align-items:center; gap:7px; margin-top:11px; background:#fff; border:1px solid var(--gold); color:#8a6d1f; font-weight:700; font-size:13px; padding:6px 15px; border-radius:20px;}
+
+  .switch{display:flex; gap:8px; margin:18px 0; background:#e8ecf1; padding:6px; border-radius:14px;}
+  .switch button{flex:1; padding:12px; border:none; background:transparent; color:var(--muted); border-radius:10px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; transition:.18s;}
+  .switch button.on{background:#fff; color:var(--navy); box-shadow:0 2px 8px rgba(0,0,0,.09);}
+
+  .view{display:none;} .view.on{display:block;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:14px;}
+
+  .biz{text-align:center; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:16px;}
+  .biz .logo{width:62px; height:62px; margin:0 auto 9px; background:linear-gradient(135deg,var(--navy),var(--navy-d)); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:29px;}
+  .biz h2{font-size:20px; color:var(--navy);}
+  .biz p{font-size:14px; color:var(--muted); margin-top:2px;}
+  .mtype{background:#f8fafc; border:1.5px solid var(--line); border-radius:13px; padding:13px 16px; display:flex; align-items:center; gap:13px; margin-bottom:9px; cursor:pointer; transition:.15s;}
+  .mtype:hover{border-color:var(--teal);}
+  .mtype.on{border-color:var(--navy); background:#f0f6fc; box-shadow:0 0 0 1px var(--navy);}
+  .mtype .ic{font-size:26px;}
+  .mtype b{color:var(--navy); font-size:16px;}
+  .mtype small{display:block; color:var(--muted); font-size:13px;}
+  .mtype .chk{margin-right:auto; color:var(--navy); font-size:20px; opacity:0;}
+  .mtype.on .chk{opacity:1;}
+  .tpill{display:inline-block; background:#eef4fa; color:#1f4e79; border-radius:10px; padding:2px 9px; font-size:12px; font-weight:700; margin-right:6px;}
+
+  .step-t{font-weight:800; color:var(--navy); margin:16px 0 10px; font-size:16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .step-t .n{background:var(--navy); color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px;}
+
+  .days{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px;}
+  .day{flex-shrink:0; width:74px; text-align:center; padding:11px 4px; border:1.5px solid var(--line); border-radius:13px; cursor:pointer; background:#fff; transition:.15s; position:relative;}
+  .day:hover{border-color:var(--teal);}
+  .day.on{border-color:var(--navy); background:var(--navy); color:#fff;}
+  .day.full{opacity:.35; cursor:not-allowed; background:#f8f9fa;}
+  .day .dn{font-size:12.5px; color:var(--muted);}
+  .day.on .dn{color:#cfe3ff;}
+  .day .dd{font-size:21px; font-weight:800; margin:2px 0;}
+  .day .dm{font-size:11px; color:var(--muted);}
+  .day.on .dm{color:#cfe3ff;}
+  .day .dot{position:absolute; top:6px; left:7px; width:7px; height:7px; border-radius:50%; background:var(--teal);}
+
+  .slots{display:grid; grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); gap:9px;}
+  .slot{padding:13px 6px; text-align:center; border:1.5px solid var(--line); border-radius:11px; cursor:pointer; font-weight:700; font-size:15.5px; background:#fff; transition:.15s;}
+  .slot:hover{border-color:var(--teal); color:var(--teal);}
+  .slot.on{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .slot.taken{background:#f3f4f6; color:#c3c8ce; cursor:not-allowed; text-decoration:line-through; border-color:#eef0f2;}
+  .empty{text-align:center; color:var(--muted); padding:26px; font-size:14.5px;}
+
+  .form{display:grid; gap:11px; margin-top:6px;}
+  .form label{font-size:13.5px; font-weight:700; color:var(--muted); display:block; margin-bottom:4px;}
+  .form input,.form textarea{width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:11px; font-family:inherit; font-size:15px;}
+  .form input:focus,.form textarea:focus{outline:none; border-color:var(--teal);}
+  .form textarea{resize:vertical; min-height:64px;}
+  .btn{width:100%; padding:15px; background:linear-gradient(135deg,var(--navy),var(--navy-d)); color:#fff; border:none; border-radius:13px; font-family:inherit; font-size:16.5px; font-weight:800; cursor:pointer; margin-top:6px;}
+  .btn:hover{opacity:.93;}
+  .btn.g{background:linear-gradient(135deg,var(--teal),#1f9488);}
+
+  .done{text-align:center; padding:12px 0;}
+  .done .v{width:74px; height:74px; margin:0 auto 14px; background:var(--ok-bg); border:3px solid var(--ok); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:37px; color:var(--ok);}
+  .done h2{color:var(--ok); font-size:23px; margin-bottom:6px;}
+  .done .sum{background:#f8fafc; border:1px solid var(--line); border-radius:13px; padding:15px; margin:16px 0; text-align:right;}
+  .done .sum div{display:flex; justify-content:space-between; padding:6px 0; font-size:14.5px; border-bottom:1px dashed var(--line);}
+  .done .sum div:last-child{border-bottom:none;}
+  .done .sum b{color:var(--navy);}
+
+  /* ===== בעל העסק ===== */
+  .alert{background:linear-gradient(135deg,#0088cc,#005f8f); color:#fff; border-radius:15px; padding:16px 18px; margin-bottom:14px; display:flex; gap:13px; align-items:flex-start;}
+  .alert .ic{font-size:27px;}
+  .alert b{display:block; margin-bottom:3px; font-size:15.5px;}
+  .alert p{font-size:14px; opacity:.93; line-height:1.5;}
+
+  .oslots{display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin-top:4px;}
+  .oslot{padding:11px 4px; text-align:center; border:1.5px solid var(--line); border-radius:11px; cursor:pointer; font-weight:700; font-size:14.5px; background:#f8f9fa; color:#b9c0c8; transition:.15s; user-select:none;}
+  .oslot:hover{border-color:var(--teal);}
+  .oslot.open{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+  .oslot.booked{background:var(--navy); border-color:var(--navy); color:#fff; cursor:not-allowed;}
+  .oslot .st{display:block; font-size:10.5px; font-weight:600; opacity:.85; margin-top:1px;}
+
+  .quick{display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 4px;}
+  .quick button{padding:7px 13px; border:1px solid var(--line); background:#fff; border-radius:9px; font-family:inherit; font-size:13px; cursor:pointer; color:var(--muted);}
+  .quick button:hover{border-color:var(--teal); color:var(--teal);}
+
+  .sumbar{background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:11px 15px; font-size:14px; color:var(--muted); margin-top:12px;}
+  .sumbar b{color:var(--navy);}
+
+  .bk{background:#fff; border:1px solid var(--line); border-right:4px solid var(--teal); border-radius:12px; padding:13px 15px; margin-bottom:9px;}
+  .bk .top{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px; flex-wrap:wrap;}
+  .bk .when{font-weight:800; color:var(--navy); font-size:15.5px;}
+  .bk .who{font-size:15px;}
+  .bk .meta{font-size:13px; color:var(--muted); margin-top:3px;}
+  .bk .x{color:#d1d5db; cursor:pointer; font-size:17px;}
+  .bk .x:hover{color:#ef4444;}
+
+  .feats{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:11px; margin-top:8px;}
+  .feat{background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:13px; text-align:center;}
+  .feat .i{font-size:23px;}
+  .feat b{display:block; color:var(--navy); font-size:14px; margin:5px 0 3px;}
+  .feat span{font-size:12.5px; color:var(--muted);}
+
+  .note{background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:11px 15px; font-size:13.5px; color:#92400e; margin-bottom:14px;}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:10px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .legend i{width:13px; height:13px; border-radius:4px; display:inline-block;}
+
+  .credit{text-align:center; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px;}
+  .credit b{color:var(--navy);}
+  .credit .g{color:var(--gold);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>יומן הזמנת פגישות</h1>
+    <div class="s">אתה פותח שעות · הלקוח מזמין · אתה מקבל התראה</div>
+    <div class="badge">✨ הדגמה — נסו להזמין פגישה</div>
+  </div>
+
+  <div class="switch">
+    <button class="on" data-v="client">👤 מה שהלקוח רואה</button>
+    <button data-v="admin">⚙️ מה שאתה רואה</button>
+  </div>
+
+  <!-- ============ לקוח ============ -->
+  <div class="view on" id="client">
+    <div class="card" id="booking">
+      <div class="biz">
+        <div class="logo">📅</div>
+        <h2>חיים על אוטומט</h2>
+        <p>מערכות חכמות לעסקים</p>
+      </div>
+
+      <div class="step-t"><span class="n">1</span> סוג הפגישה</div>
+      <div id="typeBox"></div>
+
+      <div class="step-t"><span class="n">2</span> בחרו יום</div>
+      <div class="days" id="days"></div>
+
+      <div class="step-t"><span class="n">3</span> בחרו שעה</div>
+      <div id="slotsBox"><div class="empty">בחרו יום כדי לראות שעות פנויות</div></div>
+
+      <div id="formBox" style="display:none;">
+        <div class="step-t"><span class="n">4</span> הפרטים שלכם</div>
+        <div class="form">
+          <div><label>שם מלא *</label><input id="fName" placeholder="ישראל ישראלי"></div>
+          <div><label>טלפון *</label><input id="fPhone" type="tel" placeholder="050-1234567"></div>
+          <div><label>שם העסק</label><input id="fBiz" placeholder="המספרה של ישראל"></div>
+          <div><label>במה תרצו שאעזור?</label><textarea id="fNote" placeholder="למשל: אני מפספס לקוחות כי אני לא מספיק לענות לטלפון..."></textarea></div>
+          <button class="btn" onclick="book()">אישור הזמנה 📅</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ בעל העסק ============ -->
+  <div class="view" id="admin">
+    <div id="alertBox"></div>
+
+    <div class="card">
+      <div class="step-t" style="margin-top:0">🕐 פתיחת שעות לפגישות</div>
+      <div class="note">🔒 <b>הכל סגור כברירת מחדל.</b> לחצו על שעה כדי לפתוח אותה להזמנה — רק מה שתפתחו יופיע ללקוח. לחיצה נוספת סוגרת.</div>
+
+      <div class="days" id="adminDays"></div>
+      <div class="quick" id="quickBox"></div>
+      <div id="openBox"></div>
+
+      <div class="legend">
+        <span><i style="background:#f8f9fa;border:1.5px solid var(--line)"></i> סגור</span>
+        <span><i style="background:var(--ok-bg);border:1.5px solid var(--ok)"></i> פתוח להזמנה</span>
+        <span><i style="background:var(--navy)"></i> נתפס</span>
+      </div>
+      <div class="sumbar" id="sumBar"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-t" style="margin-top:0">📋 פגישות שהוזמנו</div>
+      <div id="bkList"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-t" style="margin-top:0">⚡ מה המערכת עושה אוטומטית</div>
+      <div class="feats">
+        <div class="feat"><div class="i">🔒</div><b>סגור כברירת מחדל</b><span>רק מה שפתחת זמין</span></div>
+        <div class="feat"><div class="i">🚫</div><b>מונעת כפילות</b><span>שעה שנתפסה נעלמת מיד</span></div>
+        <div class="feat"><div class="i">📲</div><b>מתריעה לך</b><span>הודעה בטלגרם — חינם</span></div>
+        <div class="feat"><div class="i">📆</div><b>נכנס ליומן</b><span>סנכרון עם יומן גוגל</span></div>
+        <div class="feat"><div class="i">⏰</div><b>לא ברגע האחרון</b><span>מינימום 3 שעות מראש</span></div>
+        <div class="feat"><div class="i">🔔</div><b>תזכורת ללקוח</b><span>ביומן שלו, בלי עלות</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="credit">
+    נבנה על ידי <b>חיים על אוטומט</b> · <span class="g">מערכות חכמות לעסקים</span><br>
+    <span style="font-size:12px;">הדגמה עם נתונים לדוגמה — המערכת האמיתית מותאמת לכל עסק</span>
+  </div>
+</div>
+
+<script>
+const DNAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const DSHORT=['א','ב','ג','ד','ה','ו','ש'];
+const MNAMES=['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'];
+const KEY='booking_demo_v3';
+const HOURS=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+
+function addD(d,n){const x=new Date(d); x.setDate(x.getDate()+n); return x;}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtHe(ds){const d=new Date(ds+'T12:00:00'); return 'יום '+DNAMES[d.getDay()]+', '+d.getDate()+' ב'+MNAMES[d.getMonth()];}
+
+let S=load();
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return JSON.parse(s);}catch(e){}
+  // ברירת מחדל: הכל סגור, למעט כמה שעות לדוגמה
+  const t=new Date();
+  const o={};
+  o[iso(addD(t,1))]=['10:00','11:00','16:00'];
+  o[iso(addD(t,2))]=['09:00','20:00'];
+  o[iso(addD(t,4))]=['14:00','15:00'];
+  return {open:o, bookings:[{date:iso(addD(t,1)),time:'11:00',type:'meet',name:'רונית לוי',phone:'052-8887766',biz:'סטודיו רונית',note:'מפספסת טלפונים תוך כדי עבודה'}], last:null};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+
+function openOf(ds){return S.open[ds]||[];}
+function isTaken(ds,t){return S.bookings.some(b=>b.date===ds&&b.time===t);}
+function tooSoon(ds,t){return new Date(ds+'T'+t+':00') < new Date(Date.now()+3*3600*1000);}
+function availOf(ds){return openOf(ds).filter(t=>!isTaken(ds,t)&&!tooSoon(ds,t)).sort();}
+
+/* ===== סוגי פגישה ===== */
+const MTYPES=[
+  {id:'phone', ic:'📞', name:'שיחה טלפונית', desc:'20 דקות · שיחת היכרות קצרה · ללא עלות', min:20},
+  {id:'meet',  ic:'☕', name:'פגישת אפיון',  desc:'60 דקות · פגישה אצלך בעסק · ללא עלות', min:60}
+];
+let selType='phone';
+function typeOf(id){return MTYPES.find(t=>t.id===id)||MTYPES[0];}
+function renderTypes(){
+  const box=document.getElementById('typeBox'); if(!box) return;
+  box.innerHTML=MTYPES.map(t=>`<div class="mtype ${selType===t.id?'on':''}" onclick="pickType('${t.id}')">
+    <span class="ic">${t.ic}</span>
+    <div><b>${t.name}</b><small>${t.desc}</small></div>
+    <span class="chk">✓</span></div>`).join('');
+}
+function pickType(id){selType=id; renderTypes();}
+
+/* ===== לקוח ===== */
+let selDate=null, selTime=null;
+function renderDays(){
+  const box=document.getElementById('days'); if(!box) return;
+  let h='';
+  for(let i=0;i<14;i++){
+    const d=addD(new Date(),i), ds=iso(d), av=availOf(ds), full=av.length===0;
+    h+=`<div class="day ${selDate===ds?'on':''} ${full?'full':''}" ${full?'':`onclick="pickDay('${ds}')"`}>
+      ${full?'':'<span class="dot"></span>'}
+      <div class="dn">${i===0?'היום':i===1?'מחר':DNAMES[d.getDay()]}</div>
+      <div class="dd">${d.getDate()}</div>
+      <div class="dm">${MNAMES[d.getMonth()]}</div></div>`;
+  }
+  box.innerHTML=h;
+}
+function pickDay(ds){selDate=ds; selTime=null; renderDays(); renderSlots(); const f=document.getElementById('formBox'); if(f) f.style.display='none';}
+function renderSlots(){
+  const box=document.getElementById('slotsBox'); if(!box) return;
+  if(!selDate){box.innerHTML='<div class="empty">בחרו יום כדי לראות שעות פנויות</div>'; return;}
+  const av=availOf(selDate);
+  if(!av.length){box.innerHTML='<div class="empty">אין שעות פנויות ביום זה</div>'; return;}
+  box.innerHTML='<div class="slots">'+av.map(t=>`<div class="slot ${selTime===t?'on':''}" onclick="pickTime('${t}')">${t}</div>`).join('')+'</div>';
+}
+function pickTime(t){selTime=t; renderSlots(); const f=document.getElementById('formBox'); f.style.display='block'; f.scrollIntoView({behavior:'smooth',block:'nearest'});}
+
+function book(){
+  const n=document.getElementById('fName').value.trim(), p=document.getElementById('fPhone').value.trim();
+  if(!n||!p){alert('נא למלא שם וטלפון'); return;}
+  if(!selDate||!selTime){alert('נא לבחור יום ושעה'); return;}
+  if(isTaken(selDate,selTime)){alert('מצטערים, השעה הזו כבר נתפסה. אנא בחרו שעה אחרת.'); renderSlots(); return;}
+  const ty=typeOf(selType);
+  const b={date:selDate,time:selTime,type:selType,name:n,phone:p,biz:document.getElementById('fBiz').value.trim(),note:document.getElementById('fNote').value.trim()};
+  S.bookings.push(b); S.last=b; save();
+  document.getElementById('booking').innerHTML=`
+    <div class="done">
+      <div class="v">✓</div>
+      <h2>${ty.id==='phone'?'השיחה נקבעה!':'הפגישה נקבעה!'}</h2>
+      <p style="color:var(--muted)">${ty.id==='phone'?'אתקשר אליך בזמן שנקבע':'שלחנו את הפרטים, ונתראה בקרוב'}</p>
+      <div class="sum">
+        <div><span>סוג</span><b>${ty.ic} ${ty.name}</b></div>
+        <div><span>תאריך</span><b>${fmtHe(b.date)}</b></div>
+        <div><span>שעה</span><b>${b.time}</b></div>
+        <div><span>משך</span><b>${ty.min} דקות</b></div>
+        <div><span>על שם</span><b>${b.name}</b></div>
+      </div>
+      <button class="btn g" onclick="alert('בגרסה האמיתית: הפגישה נכנסת ליומן שלך, והטלפון שלך יזכיר לך יום לפני — בלי עלות 🙂')">📲 הוסף ליומן שלי</button>
+      <button class="btn" style="background:#eef1f5;color:var(--navy);margin-top:9px" onclick="location.reload()">להזמנה נוספת</button>
+    </div>`;
+  renderAdmin();
+}
+
+/* ===== בעל העסק ===== */
+let admDate=iso(addD(new Date(),1));
+function renderAdminDays(){
+  const box=document.getElementById('adminDays'); if(!box) return;
+  let h='';
+  for(let i=0;i<14;i++){
+    const d=addD(new Date(),i), ds=iso(d), cnt=openOf(ds).length;
+    h+=`<div class="day ${admDate===ds?'on':''}" onclick="admPick('${ds}')">
+      ${cnt?'<span class="dot"></span>':''}
+      <div class="dn">${i===0?'היום':i===1?'מחר':DNAMES[d.getDay()]}</div>
+      <div class="dd">${d.getDate()}</div>
+      <div class="dm">${cnt?cnt+' פתוחות':MNAMES[d.getMonth()]}</div></div>`;
+  }
+  box.innerHTML=h;
+}
+function admPick(ds){admDate=ds; renderAdminDays(); renderOpen();}
+function renderOpen(){
+  const box=document.getElementById('openBox'); if(!box) return;
+  const op=openOf(admDate);
+  document.getElementById('quickBox').innerHTML=
+    `<button onclick="openAll()">פתח יום שלם</button>
+     <button onclick="openRange(9,13)">בוקר (9-13)</button>
+     <button onclick="openRange(16,21)">ערב (16-21)</button>
+     <button onclick="clearDay()">נקה יום</button>`;
+  box.innerHTML=`<div class="step-t" style="font-size:14.5px;margin:12px 0 6px">${fmtHe(admDate)}</div>
+    <div class="oslots">`+HOURS.map(t=>{
+      const bk=S.bookings.find(b=>b.date===admDate&&b.time===t);
+      if(bk) return `<div class="oslot booked" title="${bk.name}">${t}<span class="st">${bk.name.split(' ')[0]}</span></div>`;
+      const isOpen=op.includes(t);
+      return `<div class="oslot ${isOpen?'open':''}" onclick="toggle('${t}')">${t}<span class="st">${isOpen?'פתוח':'סגור'}</span></div>`;
+    }).join('')+'</div>';
+  const totalOpen=Object.values(S.open).reduce((a,v)=>a+v.length,0);
+  document.getElementById('sumBar').innerHTML=`סה״כ פתוחות בשבועיים הקרובים: <b>${totalOpen}</b> שעות · הוזמנו: <b>${S.bookings.length}</b>`;
+}
+function toggle(t){
+  const op=openOf(admDate).slice();
+  const i=op.indexOf(t);
+  if(i>=0) op.splice(i,1); else op.push(t);
+  if(op.length) S.open[admDate]=op.sort(); else delete S.open[admDate];
+  save(); renderOpen(); renderAdminDays(); renderDays(); renderSlots();
+}
+function openAll(){S.open[admDate]=HOURS.slice(); save(); renderOpen(); renderAdminDays(); renderDays(); renderSlots();}
+function openRange(a,b){
+  const list=HOURS.filter(t=>{const h=+t.split(':')[0]; return h>=a&&h<b;});
+  S.open[admDate]=list; save(); renderOpen(); renderAdminDays(); renderDays(); renderSlots();
+}
+function clearDay(){delete S.open[admDate]; save(); renderOpen(); renderAdminDays(); renderDays(); renderSlots();}
+
+function renderAdmin(){
+  const a=document.getElementById('alertBox'); if(!a) return;
+  const lt = S.last ? typeOf(S.last.type) : null;
+  a.innerHTML = S.last ? `<div class="alert"><span class="ic">📲</span><div>
+      <b>הודעה חדשה בטלגרם</b>
+      <p>🗓️ <b>${lt.id==='phone'?'שיחה טלפונית נקבעה!':'פגישה חדשה נקבעה!'}</b><br>
+      ${lt.ic} ${lt.name} · ${lt.min} דק'<br>
+      ${fmtHe(S.last.date)} בשעה ${S.last.time}<br>
+      👤 ${S.last.name} · ${S.last.phone}${S.last.biz?'<br>🏢 '+S.last.biz:''}${S.last.note?'<br>💬 "'+S.last.note+'"':''}<br>
+      <span style="opacity:.8">✓ נכנס ליומן גוגל שלך</span></p></div></div>` : '';
+  const sorted=[...S.bookings].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+  document.getElementById('bkList').innerHTML = sorted.length ? sorted.map(b=>{
+    const i=S.bookings.indexOf(b), t=typeOf(b.type);
+    return `<div class="bk"><div class="top">
+      <span class="when">${fmtHe(b.date)} · ${b.time} <span class="tpill">${t.ic} ${t.name}</span></span>
+      <span class="x" onclick="cancel(${i})">✕</span></div>
+      <div class="who">${b.name} · ${b.phone}</div>
+      ${b.biz||b.note?`<div class="meta">${b.biz?b.biz:''}${b.biz&&b.note?' · ':''}${b.note?'"'+b.note+'"':''}</div>`:''}
+    </div>`;
+  }).join('') : '<div class="empty">אין פגישות מוזמנות</div>';
+  renderOpen();
+}
+function cancel(i){if(!confirm('לבטל את הפגישה?'))return; S.bookings.splice(i,1); if(!S.bookings.length)S.last=null; save(); renderAdmin(); renderAdminDays(); renderDays(); renderSlots();}
+
+document.querySelector('.switch').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById(b.dataset.v).classList.add('on');
+  document.querySelectorAll('.switch button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+renderTypes(); renderDays(); renderSlots(); renderAdminDays(); renderAdmin();
+</script>
+</body>
+</html>

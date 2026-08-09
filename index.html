@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חיים על אוטומט · מערכות חכמות לעסקים</title>
+<meta name="description" content="בונים לעסקים קטנים ובינוניים מערכות שעושות את העבודה החוזרת לבד — תורים, מסמכים, מלאי, הזמנות, צי רכב. כל מערכת נבנית מאפס לפי העסק הספציפי.">
+<meta property="og:title" content="חיים על אוטומט · מערכות חכמות לעסקים">
+<meta property="og:description" content="העסק שלך עובד. גם כשאתה עסוק.">
+<meta property="og:locale" content="he_IL">
+<meta name="theme-color" content="#0B1E33">
+
+<style>
+  :root{
+    --navy:#1B3A5C; --navy-d:#0B1E33; --gold:#B8912B; --gold-lt:#D4AF37;
+    --teal:#12796E; --teal-lt:#2BB3A3;
+    --ink:#16212c; --mut:#54646f; --line:#dde5ec; --bg:#f5f8fa; --card:#fff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Arial,Helvetica,sans-serif;
+    font-size:17px;line-height:1.75;-webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+
+  /* ניווט במקלדת — מסגרת מיקוד ברורה בכל אלמנט פעיל */
+  a:focus-visible,button:focus-visible,summary:focus-visible{
+    outline:3px solid var(--teal-lt);outline-offset:3px;border-radius:6px;
+  }
+  .skip{
+    position:absolute;right:-9999px;top:0;background:var(--navy-d);color:#fff;
+    padding:12px 20px;z-index:100;border-radius:0 0 8px 0;font-weight:700;
+  }
+  .skip:focus{right:0}
+
+  /* ===== כותרת ===== */
+  header{background:linear-gradient(165deg,var(--navy) 0%,var(--navy-d) 100%);color:#fff}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:46px;height:46px;flex:0 0 auto}
+  .brand .nm{font-size:19px;font-weight:700;letter-spacing:.3px}
+  .brand .sl{font-size:12.5px;color:#E9C75E}
+  .top .call{
+    background:var(--gold-lt);color:#241a02;text-decoration:none;font-weight:700;
+    padding:10px 18px;border-radius:10px;font-size:15px;white-space:nowrap;min-height:44px;
+    display:inline-flex;align-items:center;
+  }
+  .top .call:hover{background:#e5c458}
+
+  .hero{padding:26px 0 60px;text-align:center}
+  .hero .eyebrow{
+    display:inline-block;background:rgba(43,179,163,.16);border:1px solid rgba(43,179,163,.5);
+    color:#8fe6da;font-size:14.5px;padding:8px 18px;border-radius:999px;margin-bottom:22px;
+  }
+  .hero h1{font-size:clamp(28px,5.5vw,46px);line-height:1.25;margin:0 0 16px;letter-spacing:-.3px}
+  .hero h1 span{color:var(--gold-lt)}
+  .hero p{font-size:clamp(16px,2.4vw,20px);color:#cfe0ee;max-width:640px;margin:0 auto 30px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:15px 30px;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;
+    min-height:52px;border:2px solid transparent;
+  }
+  .btn-gold{background:var(--gold-lt);color:#241a02}
+  .btn-gold:hover{background:#e5c458}
+  .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+
+  /* ===== מקטעים ===== */
+  section{padding:56px 0}
+  section:nth-of-type(even){background:var(--card)}
+  h2{font-size:clamp(23px,3.6vw,32px);color:var(--navy);margin:0 0 10px;text-align:center;line-height:1.3}
+  .lead{text-align:center;color:var(--mut);max-width:660px;margin:0 auto 34px;font-size:17px}
+
+  /* ההבטחה */
+  .promise{
+    background:linear-gradient(160deg,#fffdf6,#fff8e8);
+    border:2px solid var(--gold-lt);border-radius:18px;padding:30px 26px;text-align:center;
+  }
+  .promise p{margin:0;font-size:clamp(17px,2.6vw,21px);color:var(--navy);line-height:1.7}
+  /* גוון זהב כהה יותר — עובר ניגודיות תקנית גם כטקסט רגיל (4.97:1) */
+  .promise strong{color:#8A6A15;display:block;font-size:1.12em;margin-top:10px}
+
+  /* רשתות */
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px;
+    box-shadow:0 2px 10px rgba(27,58,92,.05);
+  }
+  section:nth-of-type(even) .card{background:var(--bg)}
+  .card h3{margin:0 0 8px;font-size:19px;color:var(--navy);display:flex;align-items:center;gap:10px}
+  .card .ic{font-size:26px;flex:0 0 auto}
+  .card p{margin:0;color:var(--mut);font-size:15.5px}
+  .card .who{
+    display:block;margin-top:12px;font-size:14px;color:var(--teal);
+    border-top:1px solid var(--line);padding-top:11px;
+  }
+
+  /* הדגמות */
+  .demo{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(27,58,92,.06);
+  }
+  section:nth-of-type(even) .demo{background:var(--bg)}
+  .demo .head{background:linear-gradient(150deg,var(--navy),var(--navy-d));color:#fff;padding:20px 22px}
+  .demo .head .tag{
+    display:inline-block;font-size:12px;background:rgba(212,175,55,.22);color:#F0D687;
+    padding:4px 11px;border-radius:999px;margin-bottom:9px;border:1px solid rgba(212,175,55,.4);
+  }
+  .demo .head h3{margin:0;font-size:19px;color:#fff}
+  .demo .body{padding:20px 22px;flex:1;display:flex;flex-direction:column}
+  .demo .body p{margin:0 0 16px;color:var(--mut);font-size:15.5px;flex:1}
+  .demo .body ul{margin:0 0 18px;padding-inline-start:20px;color:var(--mut);font-size:15px}
+  .demo .body li{margin-bottom:5px}
+  .demo .open{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--navy);color:#fff;text-decoration:none;font-weight:700;
+    padding:13px;border-radius:11px;min-height:48px;font-size:16px;
+  }
+  .demo .open:hover{background:var(--navy-d)}
+
+  /* איך זה עובד */
+  ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+  ol.steps li{
+    counter-increment:s;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:20px 22px 20px 22px;position:relative;
+    padding-inline-start:74px;
+  }
+  section:nth-of-type(even) ol.steps li{background:var(--bg)}
+  ol.steps li::before{
+    content:counter(s);position:absolute;inset-inline-start:20px;top:19px;
+    width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;
+  }
+  ol.steps b{display:block;color:var(--navy);font-size:17px;margin-bottom:3px}
+  ol.steps span{color:var(--mut);font-size:15.5px}
+
+  /* יצירת קשר */
+  .contact{background:linear-gradient(165deg,var(--navy) 0%,var(--navy-d) 100%);color:#fff;text-align:center}
+  .contact h2{color:#fff}
+  .contact .lead{color:#cfe0ee}
+  .ways{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .way{
+    display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;
+    padding:14px 24px;border-radius:12px;font-size:16px;min-height:50px;
+  }
+  .way:hover{background:rgba(255,255,255,.2)}
+
+  /* תחתית */
+  footer{background:#08151f;color:#9fb3c4;padding:34px 0;font-size:14px}
+  footer a{color:#cfe0ee}
+  .foot-grid{display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+  .credit{color:#E9C75E;font-weight:600}
+  details{margin-top:20px;border-top:1px solid #17293a;padding-top:16px}
+  details summary{cursor:pointer;color:#cfe0ee;font-weight:600;padding:6px 0;min-height:32px}
+  details p{font-size:13.5px;line-height:1.8;color:#9fb3c4}
+
+  @media (max-width:560px){
+    .top{flex-direction:column;align-items:stretch;gap:12px}
+    .top .call{justify-content:center}
+    .brand{justify-content:center}
+    .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">דילוג לתוכן הראשי</a>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <svg viewBox="580 70 140 160" role="img" aria-label="הלוגו של חיים על אוטומט">
+          <polygon points="650,85 706,118 706,183 650,215 594,183 594,118" fill="#0E2540"/>
+          <polygon points="650,85 706,118 706,183 650,215 594,183 594,118" fill="none" stroke="#D4AF37" stroke-width="4"/>
+          <polygon points="650,93 699,121 699,179 650,207 601,179 601,121" fill="none" stroke="#2BB3A3" stroke-width="1.5" opacity="0.55"/>
+          <path d="M650 105 v42" stroke="#E9C75E" stroke-width="9" stroke-linecap="round"/>
+          <path d="M626 122 a 34 34 0 1 0 48 0" stroke="#2BB3A3" stroke-width="9" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="nm">חיים על אוטומט</div>
+          <div class="sl">מערכות חכמות לעסקים</div>
+        </div>
+      </div>
+      <a class="call" href="tel:0533404287">📞 053-3404287</a>
+    </div>
+
+    <div class="hero">
+      <p class="eyebrow">הגעתם לכאן מתוך מערכת שאתם עובדים איתה — אנחנו בנינו אותה</p>
+      <h1>העסק שלך עובד.<br><span>גם כשאתה עסוק.</span></h1>
+      <p>אנחנו בונים לעסקים קטנים ובינוניים מערכות שעושות לבד את העבודה החוזרת —
+         זו שגוזלת לך שעות ולא מכניסה שקל.</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="https://script.google.com/macros/s/AKfycbx8hFav-9CblBA6I9WqlLoTH8WTG2Kf-uFC7ZqciTr_qzmJP_I5rYrOxzDFoVMi4MYb/exec">
+          📅 קביעת פגישה — ללא עלות
+        </a>
+        <a class="btn btn-ghost" href="#demos">לראות מערכות שבנינו</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===== ההבטחה ===== -->
+  <section aria-labelledby="promise-h">
+    <div class="wrap">
+      <h2 id="promise-h">אין אצלנו מערכת "מהמדף"</h2>
+      <p class="lead">שני עסקים לא נראים אותו דבר, ולכן גם המערכות שלהם לא.</p>
+      <div class="promise">
+        <p>
+          כל מערכת נבנית מאפס לפי איך שהעסק שלך באמת עובד —
+          לא תבנית מוכנה שמנסים להתאים בכוח.
+          <strong>כל בעל עסק מקבל את המערכת המדויקת ביותר עבורו.</strong>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== הדגמות ===== -->
+  <section id="demos" aria-labelledby="demos-h">
+    <div class="wrap">
+      <h2 id="demos-h">מערכות שכבר בנינו</h2>
+      <p class="lead">אלה הדגמות אמיתיות ועובדות. אפשר ללחוץ, למלא ולנסות — בדיוק כמו לקוח.</p>
+
+      <div class="grid g3">
+
+        <article class="demo">
+          <div class="head">
+            <span class="tag">בשימוש יומיומי</span>
+            <h3>🚐 מערכת ניהול הסעות</h3>
+          </div>
+          <div class="body">
+            <p>מערכת מלאה לניהול צי רכב ונהגים — מרגע הזמנת הנסיעה ועד הביצוע בשטח.</p>
+            <ul>
+              <li>הזמנת נסיעות ושיבוץ נהגים</li>
+              <li>מסך ייעודי לנהג בטלפון</li>
+              <li>התראות אוטומטיות</li>
+            </ul>
+            <a class="open" href="demos/transport.html">פתיחת ההדגמה</a>
+          </div>
+        </article>
+
+        <article class="demo">
+          <div class="head">
+            <span class="tag">גם הכלי שלנו</span>
+            <h3>📅 יומן הזמנת פגישות</h3>
+          </div>
+          <div class="body">
+            <p>הלקוח קובע לעצמו תור מתוך השעות שפתחת. בלי טלפונים, בלי הודעות הלוך ושוב.</p>
+            <ul>
+              <li>שעה שנתפסה נעלמת מיד</li>
+              <li>נכנס אוטומטית ליומן שלך</li>
+              <li>מסתנכרן עם לוח העבודה שלך</li>
+            </ul>
+            <a class="open" href="demos/booking.html">פתיחת ההדגמה</a>
+          </div>
+        </article>
+
+        <article class="demo">
+          <div class="head">
+            <span class="tag">מענה ותורים</span>
+            <h3>💬 עוזר דיגיטלי לתורים</h3>
+          </div>
+          <div class="body">
+            <p>עונה ללקוחות, קובע תורים ושולח תזכורות — גם כשאתה באמצע עבודה.</p>
+            <ul>
+              <li>מענה מיידי בכל שעה</li>
+              <li>קביעה, שינוי וביטול תור</li>
+              <li>תזכורת לפני התור</li>
+            </ul>
+            <a class="open" href="demos/barbershop.html">פתיחת ההדגמה</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== סל הפתרונות ===== -->
+  <section aria-labelledby="sol-h">
+    <div class="wrap">
+      <h2 id="sol-h">מה שהכי גוזל לך זמן — את זה נהפוך לאוטומטי</h2>
+      <p class="lead">בכל עסק הכאב אחר. אלה התחומים שאנחנו בונים בהם.</p>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3><span class="ic" aria-hidden="true">📞</span>מענה ללקוחות ותורים</h3>
+          <p>שיחות שלא נענות באמצע עבודה, יומן מבולגן, ביטולים בלי תזכורת.</p>
+          <span class="who">מספרות · קליניקות · מכוני יופי · סטודיו</span>
+        </div>
+        <div class="card">
+          <h3><span class="ic" aria-hidden="true">📄</span>סדר במסמכים וניירת</h3>
+          <p>מסמכים מפוזרים, הפקה ידנית חוזרת, וחיפוש שלוקח שעות.</p>
+          <span class="who">עורכי דין · יועצים · מתווכים · הנהלת חשבונות</span>
+        </div>
+        <div class="card">
+          <h3><span class="ic" aria-hidden="true">📦</span>ניהול מלאי</h3>
+          <p>לא יודעים מה נגמר עד שחסר, והזמנות מהספק ברגע האחרון.</p>
+          <span class="who">חנויות · קמעונאות · בתי מלאכה</span>
+        </div>
+        <div class="card">
+          <h3><span class="ic" aria-hidden="true">🛒</span>ניהול הזמנות</h3>
+          <p>הזמנות שמגיעות בטלפון, בוואטסאפ ובמייל — ומתפספסות באמצע.</p>
+          <span class="who">מסעדות · קייטרינג · חנויות אונליין · ספקים</span>
+        </div>
+        <div class="card">
+          <h3><span class="ic" aria-hidden="true">🚛</span>ניהול צי רכב ולוגיסטיקה</h3>
+          <p>לא יודעים איפה כל רכב, תיאום ידני, וטיפולים שנשכחים.</p>
+          <span class="who">הובלה · הפצה · שליחויות · בעלי מספר רכבים</span>
+        </div>
+        <div class="card">
+          <h3><span class="ic" aria-hidden="true">⚡</span>אוטומציות כלליות</h3>
+          <p>אותה פעולה ידנית שחוזרת כל יום וגוזלת זמן — שתקרה לבד.</p>
+          <span class="who">כל עסק · לכל משימה חוזרת</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== איך עובדים ===== -->
+  <section aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">איך זה עובד</h2>
+      <p class="lead">בלי הפתעות ובלי מונחים טכניים. אתה יודע בכל שלב איפה הדברים עומדים.</p>
+      <ol class="steps">
+        <li><b>פגישת היכרות — ללא עלות</b><span>נשב, תספר לי איפה כואב, ואבין איך העסק שלך באמת עובד.</span></li>
+        <li><b>מסמך אפיון בעברית פשוטה</b><span>בדיוק מה תקבל, איך זה יעבוד וכמה זמן ייקח. אתה מאשר לפני שמתחילים.</span></li>
+        <li><b>בנייה ובדיקות</b><span>המערכת נבנית ונבדקת מקצה לקצה — לפני שאתה רואה אותה.</span></li>
+        <li><b>הדרכה ומסירה</b><span>יושבים יחד עד שאתה שולט בזה לבד. בלי להשאיר אותך עם מדריך ולהיעלם.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== יצירת קשר ===== -->
+  <section class="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <h2 id="contact-h">בוא נדבר</h2>
+      <p class="lead">שיחת היכרות של 20 דקות, בלי התחייבות ובלי עלות.
+         אפשר לקבוע לבד בזמן שנוח לך — אני אהיה שם.</p>
+      <div class="cta" style="margin-bottom:22px">
+        <a class="btn btn-gold" href="https://script.google.com/macros/s/AKfycbx8hFav-9CblBA6I9WqlLoTH8WTG2Kf-uFC7ZqciTr_qzmJP_I5rYrOxzDFoVMi4MYb/exec">
+          📅 בחירת מועד לפגישה
+        </a>
+      </div>
+      <div class="ways">
+        <a class="way" href="https://wa.me/972533404287">💬 וואטסאפ</a>
+        <a class="way" href="tel:0533404287">📞 053-3404287</a>
+        <a class="way" href="mailto:segal123662@gmail.com">✉️ מייל</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="credit">חיים על אוטומט · מערכות חכמות לעסקים</div>
+        <div>חיים סגל · <a href="tel:0533404287">053-3404287</a> · <a href="mailto:segal123662@gmail.com">segal123662@gmail.com</a></div>
+      </div>
+      <div>אתה בעבודה. העסק על אוטומט.</div>
+    </div>
+
+    <details>
+      <summary>הצהרת נגישות</summary>
+      <p>
+        אנחנו רואים בנגישות האתר ערך מרכזי, ופועלים כדי שכל אדם יוכל להשתמש בו בעצמאות ובנוחות.
+        האתר תוכנן ונבנה בהתאם להנחיות <span dir="ltr">WCAG 2.1</span> ברמה AA, שעליהן מבוסס
+        התקן הישראלי ת"י 5568.
+      </p>
+      <p>
+        בין היתר: מבנה כותרות היררכי ותקין, ניווט מלא באמצעות מקלדת עם סימון מיקוד ברור,
+        ניגודיות צבעים תקנית, טקסט חלופי לתמונות, אזורי לחיצה מוגדלים, תמיכה בהגדלת טקסט
+        ללא אובדן תוכן, והתאמה למשתמשים שביקשו הפחתת אנימציות.
+      </p>
+      <p>
+        אם נתקלתם בקושי כלשהו בשימוש באתר — נשמח מאוד שתיידעו אותנו ונטפל בכך במהירות.
+        רכז הנגישות: חיים סגל · <a href="tel:0533404287">053-3404287</a> ·
+        <a href="mailto:segal123662@gmail.com">segal123662@gmail.com</a>
+      </p>
+      <p>עודכן לאחרונה: אוגוסט 2026</p>
+    </details>
+  </div>
+</footer>
+
+</body>
+</html>
