@@ -6,36 +6,103 @@
 <title>מספרת דוד — עוזר תורים חכם | הדגמה</title>
 <style>
   :root{
-    --navy:#1B3A5C; --navy2:#0B1E33; --gold:#D4AF37; --teal:#2BB3A3;
+    --navy:#1B3A5C; --navy2:#0B1E33; --gold:#D4AF37; --teal:#2BB3A3; --teal-d:#12796E;
     --wa-bg:#0b141a; --wa-panel:#111b21; --in:#202c33; --out:#005c4b;
+    --line:#dde5ec; --mut:#54646f;
   }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{font-family:'Segoe UI',Arial,sans-serif; background:linear-gradient(160deg,var(--navy),var(--navy2)); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 12px; color:#fff;}
-  .brand{text-align:center; margin-bottom:18px;}
-  .brand h1{font-size:26px; font-weight:800;}
-  .brand h1 .gold{color:var(--gold);}
-  .brand p{font-size:14px; color:#cfe3ff; margin-top:4px;}
-  .demo-tag{display:inline-block; margin-top:10px; background:var(--gold); color:var(--navy2); font-weight:700; font-size:12px; padding:4px 12px; border-radius:20px;}
-  .phone{width:100%; max-width:390px; background:var(--wa-bg); border-radius:26px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); border:1px solid rgba(212,175,55,.25);}
-  .wa-head{background:var(--wa-panel); display:flex; align-items:center; gap:10px; padding:12px 14px;}
-  .wa-avatar{width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--navy)); display:flex; align-items:center; justify-content:center; font-size:20px;}
-  .wa-name{font-weight:600; font-size:15px;}
-  .wa-status{font-size:12px; color:var(--teal);}
-  .wa-body{height:460px; overflow-y:auto; padding:16px 12px; background-image:linear-gradient(rgba(11,20,26,.94),rgba(11,20,26,.94)); display:flex; flex-direction:column; gap:8px;}
-  .msg{max-width:82%; padding:8px 11px; border-radius:10px; font-size:14px; line-height:1.45; white-space:pre-line; animation:pop .25s ease;}
-  .bot{align-self:flex-start; background:var(--in); border-top-right-radius:2px;}
-  .user{align-self:flex-end; background:var(--out); border-top-left-radius:2px;}
-  .msg .time{display:block; font-size:10px; color:rgba(255,255,255,.5); text-align:left; margin-top:3px;}
-  .quick{display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; background:var(--wa-panel);}
-  .quick button{background:transparent; border:1px solid var(--teal); color:var(--teal); border-radius:16px; padding:7px 13px; font-size:13px; cursor:pointer; font-family:inherit; transition:.15s;}
-  .quick button:hover{background:var(--teal); color:var(--wa-bg);}
-  .typing{align-self:flex-start; background:var(--in); padding:10px 14px; border-radius:10px;}
-  .typing span{display:inline-block; width:6px; height:6px; margin:0 1px; background:#8aa; border-radius:50%; animation:blink 1.2s infinite;}
-  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
-  @keyframes blink{0%,60%,100%{opacity:.3;} 30%{opacity:1;}}
-  @keyframes pop{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
-  .footnote{max-width:390px; margin-top:16px; font-size:12px; color:#9fb6d4; text-align:center; line-height:1.6;}
-  .reset{margin-top:12px; background:transparent; border:1px solid rgba(255,255,255,.3); color:#cfe3ff; padding:7px 16px; border-radius:20px; cursor:pointer; font-family:inherit; font-size:13px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(160deg,var(--navy),var(--navy2));
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 12px 40px;color:#fff}
+  .brand{text-align:center;margin-bottom:16px}
+  .brand h1{font-size:26px;font-weight:800}
+  .brand h1 .gold{color:var(--gold)}
+  .brand p{font-size:14px;color:#cfe3ff;margin-top:4px}
+  .demo-tag{display:inline-block;margin-top:10px;background:var(--gold);color:var(--navy2);
+            font-weight:700;font-size:12px;padding:4px 12px;border-radius:20px}
+
+  /* בורר הצדדים */
+  .sides{display:flex;gap:8px;margin-bottom:8px;width:100%;max-width:430px}
+  .side{flex:1;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);color:#cfe3ff;
+        border-radius:12px;padding:12px 8px;font-family:inherit;font-size:14px;cursor:pointer;
+        text-align:center;min-height:60px;transition:.15s}
+  .side:hover{background:rgba(255,255,255,.15)}
+  .side .ic{display:block;font-size:20px;margin-bottom:2px}
+  .side.on{background:var(--gold);border-color:var(--gold);color:var(--navy2);font-weight:700}
+  .side:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+  .tip{max-width:430px;font-size:13px;color:#bcd3ee;text-align:center;margin:6px 0 16px;line-height:1.6}
+  .tip b{color:var(--gold)}
+
+  /* צד הלקוח — טלפון */
+  .phone{width:100%;max-width:390px;background:var(--wa-bg);border-radius:26px;overflow:hidden;
+         box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(212,175,55,.25)}
+  .wa-head{background:var(--wa-panel);display:flex;align-items:center;gap:10px;padding:12px 14px}
+  .wa-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--navy));
+             display:flex;align-items:center;justify-content:center;font-size:20px}
+  .wa-name{font-weight:600;font-size:15px}
+  .wa-status{font-size:12px;color:var(--teal)}
+  .wa-body{height:440px;overflow-y:auto;padding:16px 12px;background:rgba(11,20,26,.94);
+           display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:82%;padding:8px 11px;border-radius:10px;font-size:14px;line-height:1.45;
+       white-space:pre-line;animation:pop .25s ease}
+  .bot{align-self:flex-start;background:var(--in);border-top-right-radius:2px}
+  .user{align-self:flex-end;background:var(--out);border-top-left-radius:2px}
+  .msg .time{display:block;font-size:10px;color:rgba(255,255,255,.55);text-align:left;margin-top:3px}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--wa-panel);min-height:46px}
+  .quick button{background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:16px;
+                padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;min-height:36px}
+  .quick button:hover{background:var(--teal);color:var(--wa-bg)}
+  .typing{align-self:flex-start;background:var(--in);padding:10px 14px;border-radius:10px}
+  .typing span{display:inline-block;width:6px;height:6px;margin:0 1px;background:#8aa;border-radius:50%;
+               animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.msg,.typing span{animation:none}}
+
+  /* צד בעל העסק */
+  .owner{width:100%;max-width:430px;background:#fff;color:#16212c;border-radius:20px;overflow:hidden;
+         box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .o-head{background:linear-gradient(150deg,var(--navy),var(--navy2));color:#fff;padding:14px 18px}
+  .o-head h2{font-size:17px}
+  .o-head .sub{font-size:12.5px;opacity:.85;margin-top:2px}
+  .o-tabs{display:flex;gap:3px;background:#eef3f7;padding:8px 10px 0}
+  .o-tab{flex:1;padding:10px 6px;font-size:13.5px;font-weight:600;color:var(--mut);border:none;
+         background:none;border-radius:9px 9px 0 0;cursor:pointer;font-family:inherit;min-height:42px}
+  .o-tab:hover{background:#e3ebf2}
+  .o-tab.on{background:#fff;color:var(--navy)}
+  .o-tab:focus-visible{outline:3px solid var(--teal-d);outline-offset:-3px}
+  .o-tab .b{background:#fef3c7;color:#92400e;border-radius:9px;padding:0 6px;font-size:11px;margin-right:4px}
+  .o-body{padding:16px;min-height:420px}
+  .o-title{font-weight:700;color:var(--navy);font-size:15px;margin-bottom:12px;
+           display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .appt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;
+        display:flex;align-items:center;gap:12px}
+  .appt.fresh{border-color:var(--gold);background:#fffdf5}
+  .appt .t{font-weight:800;color:var(--navy);font-size:16px;min-width:52px}
+  .appt .d{flex:1;font-size:14px}
+  .appt .d small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+  .appt .new{background:var(--gold);color:var(--navy2);font-size:10.5px;font-weight:700;
+             padding:2px 8px;border-radius:9px}
+  .o-empty{text-align:center;color:var(--mut);padding:40px 14px;font-size:14px;line-height:1.9}
+  .stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+  .stat div{background:#f4f7fa;border:1px solid var(--line);border-radius:11px;padding:11px 6px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--navy)}
+  .stat span{font-size:11.5px;color:var(--mut)}
+  .setrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;
+          border-bottom:1px solid var(--line);font-size:14px}
+  .setrow:last-child{border-bottom:none}
+  .setrow b{color:var(--navy)}
+  .setnote{background:#f4f7fa;border-radius:11px;padding:12px 14px;font-size:13px;color:var(--mut);
+           margin-top:14px;line-height:1.7}
+
+  .footnote{max-width:430px;margin-top:16px;font-size:12.5px;color:#9fb6d4;text-align:center;line-height:1.65}
+  .reset{margin-top:12px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#cfe3ff;
+         padding:9px 18px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:13px;min-height:40px}
+  .credit{margin-top:22px;text-align:center;font-size:12.5px;color:#9fb6d4}
+  .credit b{color:#fff}
+  .credit .g{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -45,9 +112,20 @@
     <span class="demo-tag">הדגמה — נסו בעצמכם 👇</span>
   </div>
 
-  <div class="phone">
+  <div class="sides" role="tablist" aria-label="בחירת צד">
+    <button class="side on" id="s-cust" role="tab" aria-selected="true" onclick="setSide('cust')">
+      <span class="ic" aria-hidden="true">💬</span>הלקוח
+    </button>
+    <button class="side" id="s-owner" role="tab" aria-selected="false" onclick="setSide('owner')">
+      <span class="ic" aria-hidden="true">💈</span>בעל העסק
+    </button>
+  </div>
+  <p class="tip" id="tip"></p>
+
+  <!-- ===== צד הלקוח ===== -->
+  <div class="phone" id="viewCust">
     <div class="wa-head">
-      <div class="wa-avatar">✂️</div>
+      <div class="wa-avatar" aria-hidden="true">✂️</div>
       <div>
         <div class="wa-name">מספרת דוד</div>
         <div class="wa-status">● עונה תוך שניות</div>
@@ -57,27 +135,70 @@
     <div class="quick" id="quick"></div>
   </div>
 
+  <!-- ===== צד בעל העסק ===== -->
+  <div class="owner" id="viewOwner" style="display:none">
+    <div class="o-head">
+      <h2>💈 היומן של דוד</h2>
+      <div class="sub">מחובר כ: דוד · בעל המספרה</div>
+    </div>
+    <div class="o-tabs" id="oTabs"></div>
+    <div class="o-body" id="oBody"></div>
+  </div>
+
+  <button class="reset" onclick="resetAll()">התחל מחדש 🔄</button>
+
   <p class="footnote">
-    זו הדגמה אינטראקטיבית של מערכת אמיתית שמותאמת לכל עסק.<br>
-    הבוט עונה מיד, קובע תורים, ושולח תזכורות — גם כשבעל העסק עסוק.
+    הדגמה אינטראקטיבית של מערכת אמיתית שמותאמת לכל עסק.<br>
+    <b>תור שתקבעו בצד הלקוח יופיע מיד ביומן של בעל העסק.</b>
   </p>
-  <button class="reset" onclick="resetChat()">התחל מחדש 🔄</button>
+
+  <div class="credit">
+    נבנה על ידי <b>חיים על אוטומט</b> · <span class="g">מערכות חכמות לעסקים</span>
+  </div>
 
 <script>
-const chat = document.getElementById('chat');
-const quick = document.getElementById('quick');
-const now = () => { const d=new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); };
+/* ============ מצב משותף ============ */
+const BASE = [
+  {time:'09:00', service:'תספורת',        who:'אלי ברק',   phone:'054-3312876', fresh:false, day:'today'},
+  {time:'10:00', service:'תספורת + זקן',  who:'מוטי גל',   phone:'052-7788123', fresh:false, day:'today'},
+  {time:'12:00', service:'סידור זקן',     who:'רן שמעוני', phone:'050-4455221', fresh:false, day:'today'},
+  {time:'17:00', service:'תספורת',        who:'עומר דהן',  phone:'053-9081234', fresh:false, day:'today'},
+  {time:'09:30', service:'תספורת',        who:'ניר אבידן', phone:'054-6677001', fresh:false, day:'tomorrow'},
+  {time:'11:30', service:'תספורת + זקן',  who:'שי כרמלי',  phone:'058-2233445', fresh:false, day:'tomorrow'},
+];
+let appts = BASE.map(a=>({...a}));
+let side='cust', oTab='today';
 
-function bubble(text, who){
+const chat=document.getElementById('chat'), quick=document.getElementById('quick');
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function setSide(s){
+  side=s;
+  document.getElementById('s-cust').classList.toggle('on',s==='cust');
+  document.getElementById('s-owner').classList.toggle('on',s==='owner');
+  document.getElementById('s-cust').setAttribute('aria-selected',s==='cust');
+  document.getElementById('s-owner').setAttribute('aria-selected',s==='owner');
+  document.getElementById('viewCust').style.display  = s==='cust'?'':'none';
+  document.getElementById('viewOwner').style.display = s==='owner'?'':'none';
+  document.getElementById('tip').innerHTML = s==='cust'
+    ? 'זה מה שהלקוח רואה בוואטסאפ. <b>קבעו תור</b> — ואז עברו ל"בעל העסק" ותראו אותו נכנס ליומן.'
+    : 'זה מה שבעל העסק רואה. התורים שנקבעו בוואטסאפ נכנסים לכאן <b>לבד</b>, בלי שהוא הרים טלפון.';
+  if(s==='owner') renderOwner();
+}
+
+/* ============ צד הלקוח — הצ'אט ============ */
+function bubble(text,who){
   const el=document.createElement('div');
   el.className='msg '+who;
   el.innerHTML=text+'<span class="time">'+now()+'</span>';
   chat.appendChild(el); chat.scrollTop=chat.scrollHeight;
 }
 function typing(cb){
-  const t=document.createElement('div'); t.className='typing'; t.innerHTML='<span></span><span></span><span></span>';
+  const t=document.createElement('div'); t.className='typing';
+  t.innerHTML='<span></span><span></span><span></span>';
   chat.appendChild(t); chat.scrollTop=chat.scrollHeight;
-  setTimeout(()=>{ t.remove(); cb(); }, 900);
+  setTimeout(()=>{t.remove();cb();},900);
 }
 function botSay(text){ typing(()=>bubble(text,'bot')); }
 function setQuick(options){
@@ -89,14 +210,14 @@ function setQuick(options){
   });
 }
 
-const steps = {
+const steps={
   start(){
-    botSay('היי! 👋 הגעת למספרת דוד. אני העוזר החכם — אפשר לקבוע תור, לבדוק שעות פנויות או לשאול כל שאלה, 24 שעות ביממה.');
+    botSay('היי! 👋 הגעת למספרת דוד. אני העוזר הדיגיטלי — אפשר לקבוע תור, לבדוק שעות פנויות או לשאול כל שאלה, 24 שעות ביממה.');
     setTimeout(()=>setQuick([
       {label:'לקבוע תור 📅', action:steps.services},
       {label:'מה המחירים? 💰', action:steps.prices},
       {label:'שעות פתיחה 🕐', action:steps.hours},
-    ]), 1100);
+    ]),1100);
   },
   services(){
     botSay('מעולה! איזה שירות תרצה?');
@@ -104,7 +225,7 @@ const steps = {
       {label:'תספורת (20 דק\')', action:()=>steps.day('תספורת')},
       {label:'תספורת + זקן (35 דק\')', action:()=>steps.day('תספורת + זקן')},
       {label:'סידור זקן (15 דק\')', action:()=>steps.day('סידור זקן')},
-    ]), 1100);
+    ]),1100);
   },
   day(service){
     window._service=service;
@@ -112,17 +233,15 @@ const steps = {
     setTimeout(()=>setQuick([
       {label:'היום', action:()=>steps.slots('היום')},
       {label:'מחר', action:()=>steps.slots('מחר')},
-      {label:'יום ראשון', action:()=>steps.slots('יום ראשון')},
-    ]), 1100);
+    ]),1100);
   },
   slots(day){
     window._day=day;
-    botSay('בדקתי ביומן של דוד ל'+day+' — אלה השעות הפנויות:');
-    setTimeout(()=>setQuick([
-      {label:'10:30', action:()=>steps.confirm('10:30')},
-      {label:'13:00', action:()=>steps.confirm('13:00')},
-      {label:'16:30', action:()=>steps.confirm('16:30')},
-    ]), 1100);
+    const taken=appts.filter(a=>a.day===(day==='היום'?'today':'tomorrow')).map(a=>a.time);
+    const all=['10:30','13:00','16:30','18:00'];
+    const free=all.filter(t=>!taken.includes(t));
+    botSay('בדקתי ביומן של דוד ל'+day+' — אלה השעות הפנויות:\n\n(שעות שכבר תפוסות לא מוצגות — ככה אין כפילויות)');
+    setTimeout(()=>setQuick(free.map(t=>({label:t, action:()=>steps.confirm(t)}))),1100);
   },
   confirm(time){
     window._time=time;
@@ -130,31 +249,84 @@ const steps = {
     setTimeout(()=>setQuick([
       {label:'כן, אשר ✅', action:steps.done},
       {label:'שעה אחרת', action:()=>steps.slots(window._day)},
-    ]), 1100);
+    ]),1100);
   },
   done(){
+    appts.push({ time:window._time, service:window._service, who:'לקוח חדש',
+                 phone:'054-0000000', fresh:true, day: window._day==='היום'?'today':'tomorrow' });
     botSay('מעולה! ✅ התור נקבע ונרשם ביומן של דוד — בלי כפילויות.\n\n📅 '+window._service+'\n🗓️ '+window._day+' · '+window._time+'\n\nאשלח לך תזכורת אוטומטית יום לפני. נתראה! 💈');
     setTimeout(()=>{
-      botSay('💡 (וברקע: דוד קיבל התראה שנקבע תור חדש, בלי להרים טלפון ובלי לעצור באמצע תספורת.)');
-      setTimeout(()=>setQuick([{label:'לקבוע עוד תור', action:steps.services},{label:'סיימתי, תודה 🙏', action:steps.bye}]),1200);
+      botSay('💡 עכשיו עברו ללשונית <b>"בעל העסק"</b> למעלה — תראו את התור שלכם נכנס ליומן שלו.');
+      setTimeout(()=>setQuick([
+        {label:'לקבוע עוד תור', action:steps.services},
+        {label:'סיימתי, תודה 🙏', action:steps.bye},
+      ]),1200);
     },1400);
   },
   prices(){
     botSay('המחירים אצל דוד:\n\n✂️ תספורת — 60 ₪\n🧔 סידור זקן — 30 ₪\n💈 תספורת + זקן — 80 ₪\n\nרוצה לקבוע תור?');
-    setTimeout(()=>setQuick([{label:'כן, לקבוע תור 📅', action:steps.services},{label:'שעות פתיחה 🕐', action:steps.hours}]),1200);
+    setTimeout(()=>setQuick([{label:'כן, לקבוע תור 📅',action:steps.services},{label:'שעות פתיחה 🕐',action:steps.hours}]),1200);
   },
   hours(){
     botSay('שעות הפעילות:\n\nא\'–ה\': 09:00–19:00\nו\': 08:00–14:00\nשבת: סגור\n\nרוצה לקבוע תור?');
-    setTimeout(()=>setQuick([{label:'כן, לקבוע תור 📅', action:steps.services},{label:'מה המחירים? 💰', action:steps.prices}]),1200);
+    setTimeout(()=>setQuick([{label:'כן, לקבוע תור 📅',action:steps.services},{label:'מה המחירים? 💰',action:steps.prices}]),1200);
   },
-  bye(){
-    botSay('בכיף! 😊 אני כאן 24/7 אם תצטרך. יום נעים!');
-    quick.innerHTML='';
-  }
+  bye(){ botSay('בכיף! 😊 אני כאן 24/7 אם תצטרך. יום נעים!'); quick.innerHTML=''; }
 };
 
-function resetChat(){ chat.innerHTML=''; quick.innerHTML=''; setTimeout(steps.start,300); }
-resetChat();
+/* ============ צד בעל העסק ============ */
+const OTABS=[['today','היום'],['tomorrow','מחר'],['set','הגדרות']];
+function setOTab(t){ oTab=t; renderOwner(); }
+
+function renderOwner(){
+  const fresh=appts.filter(a=>a.fresh).length;
+  document.getElementById('oTabs').innerHTML = OTABS.map(([id,label])=>{
+    const b = (id!=='set'&&fresh&&appts.some(a=>a.fresh&&a.day===id)) ? '<span class="b">חדש</span>' : '';
+    return '<button class="o-tab'+(oTab===id?' on':'')+'" onclick="setOTab(\''+id+'\')">'+label+b+'</button>';
+  }).join('');
+
+  const body=document.getElementById('oBody');
+  if(oTab==='set'){ body.innerHTML=viewSettings(); return; }
+
+  const list=appts.filter(a=>a.day===oTab).sort((a,b)=>a.time<b.time?-1:1);
+  const mins={'תספורת':20,'תספורת + זקן':35,'סידור זקן':15};
+  const total=list.reduce((s,a)=>s+(mins[a.service]||20),0);
+  const money=list.reduce((s,a)=>s+({'תספורת':60,'תספורת + זקן':80,'סידור זקן':30}[a.service]||0),0);
+
+  body.innerHTML =
+    '<div class="stat"><div><b>'+list.length+'</b><span>תורים</span></div>'+
+    '<div><b>'+Math.round(total/60*10)/10+'</b><span>שעות עבודה</span></div>'+
+    '<div><b>'+money+' ₪</b><span>צפי הכנסה</span></div></div>'+
+    '<div class="o-title">'+(oTab==='today'?'התורים של היום':'התורים של מחר')+'</div>'+
+    (list.length ? list.map(a=>
+      '<div class="appt'+(a.fresh?' fresh':'')+'">'+
+        '<div class="t">'+a.time+'</div>'+
+        '<div class="d">'+esc(a.service)+'<small>'+esc(a.who)+' · '+esc(a.phone)+'</small></div>'+
+        (a.fresh?'<span class="new">נקבע עכשיו</span>':'')+
+      '</div>').join('')
+      : '<div class="o-empty">אין תורים ליום הזה.<br>כשלקוח יקבע בוואטסאפ — התור יופיע כאן מיד.</div>');
+}
+
+function viewSettings(){
+  return '<div class="o-title">מה שדוד שולט בו</div>'+
+    '<div class="setrow"><span>✂️ תספורת</span><b>60 ₪ · 20 דק\'</b></div>'+
+    '<div class="setrow"><span>💈 תספורת + זקן</span><b>80 ₪ · 35 דק\'</b></div>'+
+    '<div class="setrow"><span>🧔 סידור זקן</span><b>30 ₪ · 15 דק\'</b></div>'+
+    '<div class="setrow"><span>🕐 ימים א\'–ה\'</span><b>09:00–19:00</b></div>'+
+    '<div class="setrow"><span>🕐 יום ו\'</span><b>08:00–14:00</b></div>'+
+    '<div class="setrow"><span>🔔 תזכורת ללקוח</span><b>יום לפני התור</b></div>'+
+    '<div class="setnote">כל אלה ניתנים לשינוי בלחיצה. הבוט מתעדכן מיד — '+
+    'אם דוד סוגר את יום שישי או מעלה מחיר, הלקוח הבא כבר יקבל את המידע הנכון.</div>';
+}
+
+/* ============ אתחול ============ */
+function resetAll(){
+  appts = BASE.map(a=>({...a}));
+  chat.innerHTML=''; quick.innerHTML=''; oTab='today';
+  setSide('cust');
+  setTimeout(steps.start,300);
+}
+resetAll();
 </script>
 </body>
 </html>

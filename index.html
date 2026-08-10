@@ -197,7 +197,9 @@
     </div>
 
     <div class="hero">
-      <p class="eyebrow">הגעתם לכאן מתוך מערכת שאתם עובדים איתה — אנחנו בנינו אותה</p>
+      <!-- מוצג רק למי שהגיע בלחיצה על הלוגו בתוך מערכת קיימת (?from=system).
+           מי שמגיע מגוגל או מקישור רגיל לא רואה את זה — זה יבלבל אותו. -->
+      <p class="eyebrow" id="fromSystem" hidden>הגעתם לכאן מתוך מערכת שאתם עובדים איתה — אנחנו בנינו אותה</p>
       <h1>העסק שלך עובד.<br><span>גם כשאתה עסוק.</span></h1>
       <p>אנחנו בונים לעסקים קטנים ובינוניים מערכות שעושות לבד את העבודה החוזרת —
          זו שגוזלת לך שעות ולא מכניסה שקל.</p>
@@ -395,6 +397,18 @@
     </details>
   </div>
 </footer>
+
+<script>
+  // המשפט "הגעתם לכאן מתוך מערכת" נכון רק למי שבא מלוגו בתוך מערכת שבנינו.
+  // כל מערכת מקשרת לכאן עם ?from=system בסוף הכתובת.
+  (function(){
+    try{
+      if(new URLSearchParams(location.search).get('from')==='system'){
+        document.getElementById('fromSystem').hidden = false;
+      }
+    }catch(e){}
+  })();
+</script>
 
 </body>
 </html>
