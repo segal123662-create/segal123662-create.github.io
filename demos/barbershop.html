@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מספרת דוד — עוזר תורים חכם | הדגמה</title>
+<title>מספרת דוד - עוזר תורים חכם | הדגמה</title>
 <style>
   :root{
     --navy:#1B3A5C; --navy2:#0B1E33; --gold:#D4AF37; --teal:#2BB3A3; --teal-d:#12796E;
@@ -33,7 +33,7 @@
   .tip{max-width:430px;font-size:13px;color:#bcd3ee;text-align:center;margin:6px 0 16px;line-height:1.6}
   .tip b{color:var(--gold)}
 
-  /* צד הלקוח — טלפון */
+  /* צד הלקוח - טלפון */
   .phone{width:100%;max-width:390px;background:var(--wa-bg);border-radius:26px;overflow:hidden;
          box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(212,175,55,.25)}
   .wa-head{background:var(--wa-panel);display:flex;align-items:center;gap:10px;padding:12px 14px}
@@ -109,7 +109,7 @@
   <div class="brand">
     <h1><span class="gold">חיים על אוטומט</span></h1>
     <p>עוזר תורים חכם בוואטסאפ · מספרת דוד</p>
-    <span class="demo-tag">הדגמה — נסו בעצמכם 👇</span>
+    <span class="demo-tag">הדגמה - נסו בעצמכם 👇</span>
   </div>
 
   <div class="sides" role="tablist" aria-label="בחירת צד">
@@ -182,12 +182,12 @@ function setSide(s){
   document.getElementById('viewCust').style.display  = s==='cust'?'':'none';
   document.getElementById('viewOwner').style.display = s==='owner'?'':'none';
   document.getElementById('tip').innerHTML = s==='cust'
-    ? 'זה מה שהלקוח רואה בוואטסאפ. <b>קבעו תור</b> — ואז עברו ל"בעל העסק" ותראו אותו נכנס ליומן.'
+    ? 'זה מה שהלקוח רואה בוואטסאפ. <b>קבעו תור</b> - ואז עברו ל"בעל העסק" ותראו אותו נכנס ליומן.'
     : 'זה מה שבעל העסק רואה. התורים שנקבעו בוואטסאפ נכנסים לכאן <b>לבד</b>, בלי שהוא הרים טלפון.';
   if(s==='owner') renderOwner();
 }
 
-/* ============ צד הלקוח — הצ'אט ============ */
+/* ============ צד הלקוח - הצ'אט ============ */
 function bubble(text,who){
   const el=document.createElement('div');
   el.className='msg '+who;
@@ -212,7 +212,7 @@ function setQuick(options){
 
 const steps={
   start(){
-    botSay('היי! 👋 הגעת למספרת דוד. אני העוזר הדיגיטלי — אפשר לקבוע תור, לבדוק שעות פנויות או לשאול כל שאלה, 24 שעות ביממה.');
+    botSay('היי! 👋 הגעת למספרת דוד. אני העוזר הדיגיטלי - אפשר לקבוע תור, לבדוק שעות פנויות או לשאול כל שאלה, 24 שעות ביממה.');
     setTimeout(()=>setQuick([
       {label:'לקבוע תור 📅', action:steps.services},
       {label:'מה המחירים? 💰', action:steps.prices},
@@ -229,7 +229,7 @@ const steps={
   },
   day(service){
     window._service=service;
-    botSay('אין בעיה — '+service+'. מתי נוח לך?');
+    botSay('אין בעיה - '+service+'. מתי נוח לך?');
     setTimeout(()=>setQuick([
       {label:'היום', action:()=>steps.slots('היום')},
       {label:'מחר', action:()=>steps.slots('מחר')},
@@ -240,12 +240,12 @@ const steps={
     const taken=appts.filter(a=>a.day===(day==='היום'?'today':'tomorrow')).map(a=>a.time);
     const all=['10:30','13:00','16:30','18:00'];
     const free=all.filter(t=>!taken.includes(t));
-    botSay('בדקתי ביומן של דוד ל'+day+' — אלה השעות הפנויות:\n\n(שעות שכבר תפוסות לא מוצגות — ככה אין כפילויות)');
+    botSay('בדקתי ביומן של דוד ל'+day+' - אלה השעות הפנויות:\n\n(שעות שכבר תפוסות לא מוצגות - ככה אין כפילויות)');
     setTimeout(()=>setQuick(free.map(t=>({label:t, action:()=>steps.confirm(t)}))),1100);
   },
   confirm(time){
     window._time=time;
-    botSay('רק לוודא — '+window._service+', '+window._day+' בשעה '+time+'. לאשר?');
+    botSay('רק לוודא - '+window._service+', '+window._day+' בשעה '+time+'. לאשר?');
     setTimeout(()=>setQuick([
       {label:'כן, אשר ✅', action:steps.done},
       {label:'שעה אחרת', action:()=>steps.slots(window._day)},
@@ -254,9 +254,9 @@ const steps={
   done(){
     appts.push({ time:window._time, service:window._service, who:'לקוח חדש',
                  phone:'054-0000000', fresh:true, day: window._day==='היום'?'today':'tomorrow' });
-    botSay('מעולה! ✅ התור נקבע ונרשם ביומן של דוד — בלי כפילויות.\n\n📅 '+window._service+'\n🗓️ '+window._day+' · '+window._time+'\n\nאשלח לך תזכורת אוטומטית יום לפני. נתראה! 💈');
+    botSay('מעולה! ✅ התור נקבע ונרשם ביומן של דוד - בלי כפילויות.\n\n📅 '+window._service+'\n🗓️ '+window._day+' · '+window._time+'\n\nאשלח לך תזכורת אוטומטית יום לפני. נתראה! 💈');
     setTimeout(()=>{
-      botSay('💡 עכשיו עברו ללשונית <b>"בעל העסק"</b> למעלה — תראו את התור שלכם נכנס ליומן שלו.');
+      botSay('💡 עכשיו עברו ללשונית <b>"בעל העסק"</b> למעלה - תראו את התור שלכם נכנס ליומן שלו.');
       setTimeout(()=>setQuick([
         {label:'לקבוע עוד תור', action:steps.services},
         {label:'סיימתי, תודה 🙏', action:steps.bye},
@@ -264,11 +264,11 @@ const steps={
     },1400);
   },
   prices(){
-    botSay('המחירים אצל דוד:\n\n✂️ תספורת — 60 ₪\n🧔 סידור זקן — 30 ₪\n💈 תספורת + זקן — 80 ₪\n\nרוצה לקבוע תור?');
+    botSay('המחירים אצל דוד:\n\n✂️ תספורת - 60 ₪\n🧔 סידור זקן - 30 ₪\n💈 תספורת + זקן - 80 ₪\n\nרוצה לקבוע תור?');
     setTimeout(()=>setQuick([{label:'כן, לקבוע תור 📅',action:steps.services},{label:'שעות פתיחה 🕐',action:steps.hours}]),1200);
   },
   hours(){
-    botSay('שעות הפעילות:\n\nא\'–ה\': 09:00–19:00\nו\': 08:00–14:00\nשבת: סגור\n\nרוצה לקבוע תור?');
+    botSay('שעות הפעילות:\n\nא\'-ה\': 09:00-19:00\nו\': 08:00-14:00\nשבת: סגור\n\nרוצה לקבוע תור?');
     setTimeout(()=>setQuick([{label:'כן, לקבוע תור 📅',action:steps.services},{label:'מה המחירים? 💰',action:steps.prices}]),1200);
   },
   bye(){ botSay('בכיף! 😊 אני כאן 24/7 אם תצטרך. יום נעים!'); quick.innerHTML=''; }
@@ -304,7 +304,7 @@ function renderOwner(){
         '<div class="d">'+esc(a.service)+'<small>'+esc(a.who)+' · '+esc(a.phone)+'</small></div>'+
         (a.fresh?'<span class="new">נקבע עכשיו</span>':'')+
       '</div>').join('')
-      : '<div class="o-empty">אין תורים ליום הזה.<br>כשלקוח יקבע בוואטסאפ — התור יופיע כאן מיד.</div>');
+      : '<div class="o-empty">אין תורים ליום הזה.<br>כשלקוח יקבע בוואטסאפ - התור יופיע כאן מיד.</div>');
 }
 
 function viewSettings(){
@@ -312,10 +312,10 @@ function viewSettings(){
     '<div class="setrow"><span>✂️ תספורת</span><b>60 ₪ · 20 דק\'</b></div>'+
     '<div class="setrow"><span>💈 תספורת + זקן</span><b>80 ₪ · 35 דק\'</b></div>'+
     '<div class="setrow"><span>🧔 סידור זקן</span><b>30 ₪ · 15 דק\'</b></div>'+
-    '<div class="setrow"><span>🕐 ימים א\'–ה\'</span><b>09:00–19:00</b></div>'+
-    '<div class="setrow"><span>🕐 יום ו\'</span><b>08:00–14:00</b></div>'+
+    '<div class="setrow"><span>🕐 ימים א\'-ה\'</span><b>09:00-19:00</b></div>'+
+    '<div class="setrow"><span>🕐 יום ו\'</span><b>08:00-14:00</b></div>'+
     '<div class="setrow"><span>🔔 תזכורת ללקוח</span><b>יום לפני התור</b></div>'+
-    '<div class="setnote">כל אלה ניתנים לשינוי בלחיצה. הבוט מתעדכן מיד — '+
+    '<div class="setnote">כל אלה ניתנים לשינוי בלחיצה. הבוט מתעדכן מיד - '+
     'אם דוד סוגר את יום שישי או מעלה מחיר, הלקוח הבא כבר יקבל את המידע הנכון.</div>';
 }
 
