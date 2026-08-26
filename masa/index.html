@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מסע ברדיטשוב לאומן</title>
+<meta name="description" content="התוכניה המלאה של המסע, יום אחרי יום.">
+
+<!-- התצוגה המקדימה שוואטסאפ מציג. חייבת לשבת כאן בראש הקובץ, לפני העיצוב,
+     כי הסורק של וואטסאפ קורא רק את תחילת הדף. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="חיים על אוטומט">
+<meta property="og:title" content="מסע ברדיטשוב לאומן">
+<meta property="og:description" content="התוכניה המלאה של המסע, יום אחרי יום.">
+<meta property="og:url" content="https://segal123662-create.github.io/masa/">
+<meta property="og:image" content="https://segal123662-create.github.io/masa/preview.jpg">
+<meta property="og:image:secure_url" content="https://segal123662-create.github.io/masa/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="מסע ברדיטשוב לאומן">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="מסע ברדיטשוב לאומן">
+<meta name="twitter:description" content="התוכניה המלאה של המסע, יום אחרי יום.">
+<meta name="twitter:image" content="https://segal123662-create.github.io/masa/preview.jpg">
+<link rel="canonical" href="https://segal123662-create.github.io/masa/">
+<meta name="theme-color" content="#FAF5E8" id="tp-theme-color">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700;800&display=swap">
+
+<style>
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#FAF5E8}
+img{max-width:100%}
+
+/* מצב שבו נכנסים לכתובת בלי קישור מלא */
+.tp-blank{
+  min-height:100vh;background:#FAF5E8;color:#2C2A20;
+  font-family:"Assistant",-apple-system,"Segoe UI",Arial,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:40px 22px;text-align:center;
+}
+.tp-blank img{width:min(220px,62%);height:auto}
+.tp-blank h1{
+  margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:900;
+  font-size:clamp(26px,6.4vw,38px);line-height:1.15;text-wrap:balance;
+}
+.tp-blank p{margin:0;max-width:30em;font-size:16.5px;line-height:1.6;color:#6E6553}
+.tp-blank a{color:#8E7028;font-weight:700}
+</style>
+<style id="tp-css"></style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<noscript>
+  <div class="tp-blank">
+    <img src="logo.webp" alt="">
+    <h1>מסע ברדיטשוב לאומן</h1>
+    <p>כדי לראות את התוכניה צריך להפעיל JavaScript בדפדפן.</p>
+  </div>
+</noscript>
+
+<script>
+(function(){
+"use strict";
+
+var THEMES = {
+  parchment: {
+    bgTop:"#FAF5E8", bgBottom:"#EDE2C9",
+    ink:"#2C2A20", dim:"#6E6553",
+    gold:"#8E7028", goldLite:"#C4A253", goldDeep:"#5E4715",
+    accent:"#4F6340",
+    rule:"#D6C6A0", chip:"#FFFDF7", chipInk:"#5E4715",
+    panel:"rgba(79,99,64,.11)", panelLine:"#4F6340",
+    frame:"#B99B55", vignette:"rgba(122,101,58,.12)",
+    discFill:"#FFFDF7"
+  },
+  forest: {
+    bgTop:"#1B2116", bgBottom:"#2F3826",
+    ink:"#F2ECDA", dim:"#B3AC92",
+    gold:"#D2B25C", goldLite:"#EFD68C", goldDeep:"#96782B",
+    accent:"#8DAB72",
+    rule:"#4A5440", chip:"#141A0F", chipInk:"#EFD68C",
+    panel:"rgba(141,171,114,.14)", panelLine:"#8DAB72",
+    frame:"#B79A50", vignette:"rgba(0,0,0,.34)",
+    discFill:"#1B2116"
+  }
+};
+
+function h2r(h){
+  h = String(h||"").replace("#","");
+  if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  return [parseInt(h.slice(0,2),16)||0, parseInt(h.slice(2,4),16)||0, parseInt(h.slice(4,6),16)||0];
+}
+
+function r2h(c){
+  return "#" + c.map(function(v){
+    v = Math.max(0, Math.min(255, Math.round(v)));
+    return (v < 16 ? "0" : "") + v.toString(16);
+  }).join("");
+}
+
+function lum(c){
+  var a = c.map(function(v){ v/=255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+  return 0.2126*a[0] + 0.7152*a[1] + 0.0722*a[2];
+}
+
+function contrast(a,b){
+  var l1 = lum(a), l2 = lum(b);
+  if (l1 < l2){ var t = l1; l1 = l2; l2 = t; }
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+function mix(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+
+function shade(c,amt){ return amt >= 0 ? mix(c,[255,255,255],amt) : mix(c,[0,0,0],-amt); }
+
+function rgba(c,a){ return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + a + ")"; }
+
+function buildCustomTheme(bgHex, acHex){
+  var bg = h2r(bgHex), ac = h2r(acHex);
+  var dark = lum(bg) < 0.36;
+  var ink = dark ? [246,240,226] : [32,32,26];
+
+  /* מוודאים שההדגשה נקראת על הרקע שנבחר */
+  var acT = ac.slice(), guard = 0;
+  while (contrast(acT, bg) < 3.2 && guard++ < 26){
+    acT = dark ? shade(acT, 0.06) : shade(acT, -0.06);
+  }
+
+  return {
+    bgTop:    r2h(shade(bg, dark ? 0.045 : 0.035)),
+    bgBottom: r2h(shade(bg, dark ? -0.10 : -0.07)),
+    ink:  r2h(ink),
+    dim:  r2h(mix(ink, bg, 0.42)),
+    gold: r2h(acT),
+    goldLite: r2h(shade(acT, dark ? 0.30 : 0.24)),
+    goldDeep: r2h(shade(acT, -0.30)),
+    accent: r2h(acT),
+    rule: r2h(mix(acT, bg, 0.62)),
+    chip: r2h(dark ? shade(bg, -0.40) : shade(bg, 0.55)),
+    chipInk: r2h(dark ? shade(acT, 0.28) : shade(acT, -0.24)),
+    panel: rgba(acT, 0.13),
+    panelLine: r2h(acT),
+    frame: r2h(mix(acT, bg, 0.28)),
+    vignette: dark ? "rgba(0,0,0,.30)" : "rgba(0,0,0,.06)",
+    discFill: r2h(dark ? shade(bg, 0.03) : shade(bg, 0.30))
+  };
+}
+
+var ICON_PATHS = {
+  plane:   ["M12 1.9c1 0 1.6 1 1.7 2.3L14 9l7.4 4.6v1.9L14 13.5l-.3 4.9 2.5 1.9v1.4L12 20.7l-4.2 1v-1.4l2.5-1.9L10 13.5 2.6 15.5v-1.9L10 9l.3-4.8c.1-1.3.7-2.3 1.7-2.3z"],
+  car:     ["M3.6 16.4h16.8v-3l-2.2-4.5a2 2 0 0 0-1.8-1.1H7.6a2 2 0 0 0-1.8 1.1L3.6 13.4z","M3.6 13.4h16.8","M7.2 16.4v2.2","M16.8 16.4v2.2"],
+  bus:     ["M6.6 3.6h10.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z","M4.6 10.4h14.8","M7.6 16.6v2.2","M16.4 16.6v2.2"],
+  train:   ["M7.4 3.6h9.2a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2H7.4a2 2 0 0 1-2-2V5.6a2 2 0 0 1 2-2z","M5.4 10.2h13.2","M8.4 20.6l1.8-4","M15.6 20.6l-1.8-4"],
+  bed:     ["M3.2 19.4V8","M3.2 12.4h10.6a4.4 4.4 0 0 1 4.4 4.4v2.6","M3.2 19.4h17.6","M7.4 9.6h2.4"],
+  meal:    ["M7 2.8v8.4","M5 2.8v4.2","M9 2.8v4.2","M7 11.2v9.8","M16.2 2.8c-1.7 0-2.7 2-2.7 4.6s1.2 3.6 2.7 3.6 2.7-1 2.7-3.6-1-4.6-2.7-4.6z","M16.2 11v10"],
+  candle:  ["M12 2.4c2.6 2.9 3.1 4.1 3.1 5.4a3.1 3.1 0 0 1-6.2 0c0-1.3.5-2.5 3.1-5.4z","M9.4 12.4h5.2v8H9.4z","M7.8 20.4h8.4"],
+  passport:["M6.4 2.6h11.2v18.8H6.4z","M12 8.6a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z","M9.4 17.4h5.2"],
+  bag:     ["M4.4 8.4h15.2v11a1.6 1.6 0 0 1-1.6 1.6H6a1.6 1.6 0 0 1-1.6-1.6z","M9 8.4V6a3 3 0 0 1 6 0v2.4","M4.4 13.2h15.2"],
+  road:    ["M5.6 21 L10.6 3.2","M18.4 21 L13.4 3.2","M12 20v-3.4","M12 13.2v-3.2","M12 6.6V4.6"],
+  flag:    ["M6.2 21V3","M6.2 4.2h11l-2 3.6 2 3.6h-11"],
+  dot:     ["M12 6.6l5.4 5.4-5.4 5.4-5.4-5.4z"]
+};
+
+var ICON_RULES = [
+  [/טיסה|נחית|המרא|שדה תעופה|טרמינל|נתב|צ׳ק|צ'ק|בורדינג|מטוס/, "plane"],
+  [/רכבת/, "train"],
+  [/אוטובוס|מיניבוס|הסע/, "bus"],
+  [/מונית|רכב|נהיג|השכר|דלק|חני|טנדר/, "car"],
+  [/ציון|קבר|תפיל|מנחה|שחרית|ערבית|מוסף|תיקון|מקווה|בית כנסת|תקיע|שופר|סליחות|תהיל|התוועד|לימוד/, "candle"],
+  [/לינה|מלון|אכסני|צימר|דיר|שינה|מנוחה|חדר/, "bed"],
+  [/ארוח|אוכל|מסעד|סעוד|קידוש|כשרות|תבשיל|כיבוד/, "meal"],
+  [/גבול|דרכון|ביקורת|ויז|מכס/, "passport"],
+  [/מזווד|כבוד|ציוד|תיק/, "bag"],
+  [/יציאה|נסיע|הגע|כיוון|מסלול|דרך|עציר/, "road"],
+  [/מפגש|התכנס|איסוף|חלוק|רישום/, "flag"]
+];
+
+function pickIcon(text){
+  for (var i=0;i<ICON_RULES.length;i++){
+    if (ICON_RULES[i][0].test(text)) return ICON_RULES[i][1];
+  }
+  return "dot";
+}
+
+function parse(text){
+  var out = [];
+  var lines = String(text||"").split(/\r?\n/);
+  for (var i=0;i<lines.length;i++){
+    var line = lines[i].trim();
+    if (!line){ if (out.length) out.push({t:"gap"}); continue; }
+
+    if (/^#{1,3}\s*/.test(line)){ out.push({t:"section", text:line.replace(/^#{1,3}\s*/,"")}); continue; }
+    if (/^[!*]\s*/.test(line)){   out.push({t:"note",    text:line.replace(/^[!*]\s*/,"")});   continue; }
+    if (/^[-–•]\s*/.test(line)){  out.push({t:"sub",     text:line.replace(/^[-–•]\s*/,"")});  continue; }
+
+    var time = "", rest = line, m;
+
+    m = line.match(/^(\d{1,2})[:.](\d{2})\s*[-–—:|]?\s*(.+)$/);
+    if (m){
+      time = pad(m[1]) + ":" + m[2];
+      rest = m[3].trim();
+    } else {
+      m = line.match(/\s*בשעה\s*(\d{1,2})[:.](\d{2})/);
+      if (m){
+        time = pad(m[1]) + ":" + m[2];
+        rest = line.replace(m[0], " ").replace(/\s{2,}/g," ").trim();
+        rest = rest.replace(/[-–—:|]\s*$/,"").trim();
+      }
+    }
+    if (!rest) rest = "‏";
+    out.push({t:"item", time:time, text:rest, icon:pickIcon(rest)});
+  }
+  while (out.length && out[out.length-1].t === "gap") out.pop();
+  return out;
+}
+
+function pad(n){ n = String(n); return n.length < 2 ? "0"+n : n; }
+
+var SITE_URL = "https://segal123662-create.github.io/";
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function iconSvg(id){
+  var paths = ICON_PATHS[id] || ICON_PATHS.dot;
+  var filled = (id === "plane" || id === "dot");
+  var s = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="' + (filled ? "currentColor" : "none") +
+          '" stroke="' + (filled ? "none" : "currentColor") +
+          '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+  for (var i=0;i<paths.length;i++) s += '<path d="' + paths[i] + '"/>';
+  return s + '</svg>';
+}
+
+var BRAND_SVG =
+  '<svg viewBox="580 70 140 160" aria-hidden="true">' +
+  '<polygon points="650,85 706,118 706,183 650,215 594,183 594,118" fill="#0E2540"/>' +
+  '<polygon points="650,85 706,118 706,183 650,215 594,183 594,118" fill="none" stroke="#D4AF37" stroke-width="4"/>' +
+  '<polygon points="650,93 699,121 699,179 650,207 601,179 601,121" fill="none" stroke="#2BB3A3" stroke-width="1.5" opacity="0.55"/>' +
+  '<path d="M650 105 v42" stroke="#E9C75E" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+  '<path d="M626 122 a 34 34 0 1 0 48 0" stroke="#2BB3A3" stroke-width="9" fill="none"/>' +
+  '</svg>';
+
+var PAGE_CSS = [
+'.tp-page{',
+  '--bg:{{bgTop}};--bg2:{{bgBottom}};--ink:{{ink}};--dim:{{dim}};',
+  '--gold:{{gold}};--goldl:{{goldLite}};--goldd:{{goldDeep}};--accent:{{accent}};',
+  '--rule:{{rule}};--chip:{{chip}};--chipink:{{chipInk}};',
+  '--panel:{{panel}};--panelline:{{panelLine}};--frame:{{frame}};',
+  'direction:rtl;text-align:right;background:var(--bg);color:var(--ink);',
+  'font-family:"Assistant",-apple-system,"Segoe UI",Arial,sans-serif;',
+  'font-size:17px;line-height:1.62;-webkit-text-size-adjust:100%;',
+'}',
+'.tp-page *{box-sizing:border-box}',
+'.tp-wrap{max-width:680px;margin:0 auto;padding:0 18px 64px}',
+
+/* ראש הדף */
+'.tp-hero{background:linear-gradient(180deg,var(--bg2),var(--bg));margin:0 -18px 0;padding:34px 18px 26px;',
+  'display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}',
+'.tp-hero img{width:min(280px,70%);height:auto;display:block;margin:0}',
+'.tp-eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--gold)}',
+'.tp-hero h1{margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:900;',
+  'font-size:clamp(29px,7.2vw,44px);line-height:1.13;color:var(--ink);text-wrap:balance}',
+'.tp-lead{margin:0;font-size:15px;color:var(--dim)}',
+'.tp-rule{position:relative;height:2px;width:min(300px,78%);margin:2px auto 0;',
+  'background:linear-gradient(90deg,transparent,var(--gold),transparent)}',
+'.tp-rule::after{content:"";position:absolute;top:50%;left:50%;width:11px;height:11px;',
+  'transform:translate(-50%,-50%) rotate(45deg);background:var(--gold);border-radius:2px}',
+
+/* סרגל הימים */
+'.tp-nav{position:sticky;top:0;z-index:5;margin:0 -18px;padding:9px 18px;',
+  'background:var(--bg);border-bottom:1px solid var(--rule);',
+  'display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}',
+'.tp-nav::-webkit-scrollbar{height:0}',
+'.tp-nav a,.tp-nav span{flex:none;text-decoration:none;font-size:13.5px;font-weight:700;',
+  'color:var(--dim);background:var(--chip);border:1px solid var(--rule);',
+  'border-radius:999px;padding:6px 13px;white-space:nowrap}',
+'.tp-nav a:hover{color:var(--ink);border-color:var(--gold)}',
+'.tp-nav a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+'.tp-nav a.tp-on{color:var(--bg);background:var(--gold);border-color:var(--gold)}',
+
+/* יום */
+'.tp-day{padding-top:32px;scroll-margin-top:60px}',
+'.tp-dayhead{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap}',
+'.tp-daynum{flex:none;font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--gold);',
+  'border:1px solid var(--gold);border-radius:999px;padding:3px 11px}',
+'.tp-dayhead h2{margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;',
+  'font-size:clamp(21px,5.1vw,29px);line-height:1.22;color:var(--ink);text-wrap:balance}',
+'.tp-dayrule{height:1px;background:var(--rule);margin:13px 0 2px}',
+
+/* לוח הזמנים */
+'.tp-list{list-style:none;margin:0;padding:0}',
+'.tp-item{position:relative;display:grid;grid-template-columns:62px 42px 1fr;gap:0 12px;',
+  'align-items:start;padding:9px 0}',
+'.tp-item::before{content:"";position:absolute;top:0;bottom:0;right:95px;width:1px;background:var(--rule)}',
+'.tp-item.tp-nu::before{top:29px}',
+'.tp-item.tp-nd::before{bottom:auto;height:29px}',
+'.tp-item.tp-nu.tp-nd::before,.tp-bare::before{display:none}',
+'.tp-gap{position:relative;height:16px}',
+'.tp-gap.tp-line::before{content:"";position:absolute;top:0;bottom:0;right:95px;width:1px;background:var(--rule)}',
+'.tp-time{grid-column:1;margin-top:4px;text-align:center;padding:3px 0;',
+  'font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;font-size:16.5px;',
+  'font-variant-numeric:tabular-nums;',
+  'color:var(--chipink);background:var(--chip);border:1px solid var(--gold);border-radius:8px}',
+'.tp-notime{border-color:transparent;background:none}',
+'.tp-disc{grid-column:2;position:relative;z-index:1;width:40px;height:40px;border-radius:50%;',
+  'background:var(--chip);border:1.5px solid var(--gold);color:var(--gold);',
+  'display:flex;align-items:center;justify-content:center}',
+'.tp-disc svg{width:22px;height:22px;display:block}',
+'.tp-blank{border-color:transparent;background:none}',
+'.tp-txt{grid-column:3;padding-top:7px;min-width:0}',
+'.tp-txt b{display:block;font-weight:700;font-size:17.5px;line-height:1.42;color:var(--ink)}',
+'.tp-sub{display:block;font-size:15.5px;line-height:1.5;color:var(--dim);margin-top:2px}',
+
+/* כותרת ביניים */
+'.tp-section{display:flex;align-items:center;gap:11px;margin:22px 0 4px}',
+'.tp-section h3{flex:none;margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;',
+  'font-size:19px;color:var(--gold)}',
+'.tp-section::after{content:"";flex:1;height:1px;background:var(--rule)}',
+
+/* הדגשה */
+'.tp-note{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:13px 15px;',
+  'background:var(--panel);border:1px solid var(--panelline);border-radius:11px;',
+  'font-size:16.5px;font-weight:600;line-height:1.5;color:var(--ink)}',
+'.tp-note svg{flex:none;width:19px;height:19px;margin-top:4px;color:var(--panelline)}',
+
+/* תחתית */
+'.tp-foot{margin-top:44px;padding-top:22px;border-top:1px solid var(--rule);',
+  'display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}',
+'.tp-foot svg{width:32px;height:auto}',
+'.tp-brand{display:flex;flex-direction:column;align-items:center;gap:6px;',
+  'text-decoration:none;color:inherit;padding:8px 14px;border-radius:11px}',
+'.tp-brand .tp-name{font-size:12.5px;letter-spacing:.07em;color:var(--dim);',
+  'text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;',
+  'text-decoration-color:var(--rule)}',
+'.tp-brand:hover .tp-name{color:var(--gold);text-decoration-color:var(--gold)}',
+'.tp-brand:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+'.tp-foot .tp-tel{margin:0;font-size:11.5px;color:var(--dim);opacity:.85}',
+
+'@media (max-width:380px){.tp-item{grid-template-columns:56px 36px 1fr;gap:0 9px}',
+  '.tp-item::before,.tp-gap.tp-line::before{right:83px}',
+  '.tp-item.tp-nu::before{top:26px}.tp-item.tp-nd::before{height:26px}',
+  '.tp-disc{width:34px;height:34px}.tp-disc svg{width:19px;height:19px}}',
+'@media print{.tp-nav{display:none}.tp-day{break-inside:avoid}.tp-page{background:#fff}}'
+].join("");
+
+function pageCss(T){
+  return PAGE_CSS.replace(/\{\{(\w+)\}\}/g, function(_, k){ return T[k] || ""; });
+}
+
+function dayCount(n){
+  if (n === 1) return "יום אחד";
+  if (n === 2) return "יומיים, יום אחרי יום";
+  return n + " ימים, יום אחרי יום";
+}
+
+function shortDay(name, n){
+  var t = String(name||"").split(/\s*[·|]\s*/)[0].trim();
+  if (!t) t = "יום " + n;
+  return t.length > 18 ? t.slice(0,17) + "…" : t;
+}
+
+function dayBodyHtml(body){
+  var blocks = parse(body);
+
+  /* שלב א - כל שורת המשך נדבקת לשורה שמעליה */
+  var rows = [], i, b;
+  for (i=0;i<blocks.length;i++){
+    b = blocks[i];
+    if (b.t === "item"){
+      var subs = [];
+      while (i+1 < blocks.length && blocks[i+1].t === "sub") subs.push(blocks[++i].text);
+      rows.push({ k:"item", time:b.time, text:b.text, icon:b.icon, subs:subs });
+    } else if (b.t === "sub"){
+      rows.push({ k:"bare", subs:[b.text] });
+    } else {
+      rows.push({ k:b.t, text:b.text });
+    }
+  }
+
+  /* שלב ב - קו הזמן נמתח רק בין שתי שורות שעה, ולא מעבר להן */
+  function linked(from, step){
+    for (var j=from+step; j>=0 && j<rows.length; j+=step){
+      if (rows[j].k === "item") return true;
+      if (rows[j].k !== "gap") return false;
+    }
+    return false;
+  }
+
+  var out = [];
+  for (i=0;i<rows.length;i++){
+    var r = rows[i];
+
+    if (r.k === "section"){
+      out.push('<li class="tp-section"><h3>' + esc(r.text) + '</h3></li>');
+      continue;
+    }
+    if (r.k === "note"){
+      out.push('<li class="tp-note">' + iconSvg("dot") + '<span>' + esc(r.text) + '</span></li>');
+      continue;
+    }
+    if (r.k === "gap"){
+      var joins = linked(i,-1) && linked(i,1);
+      out.push('<li class="tp-gap' + (joins ? " tp-line" : "") + '"></li>');
+      continue;
+    }
+
+    var subHtml = "";
+    for (var k=0;k<r.subs.length;k++) subHtml += '<span class="tp-sub">' + esc(r.subs[k]) + '</span>';
+
+    if (r.k === "bare"){
+      out.push('<li class="tp-item tp-bare"><span class="tp-time tp-notime"></span>' +
+               '<span class="tp-disc tp-blank"></span>' +
+               '<div class="tp-txt">' + subHtml + '</div></li>');
+      continue;
+    }
+
+    var cls = "tp-item";
+    if (!linked(i,-1)) cls += " tp-nu";
+    if (!linked(i, 1)) cls += " tp-nd";
+    var time = r.time
+      ? '<span class="tp-time">' + esc(r.time) + '</span>'
+      : '<span class="tp-time tp-notime"></span>';
+    out.push('<li class="' + cls + '">' + time +
+             '<span class="tp-disc">' + iconSvg(r.icon) + '</span>' +
+             '<div class="tp-txt"><b>' + esc(r.text) + '</b>' + subHtml + '</div></li>');
+  }
+
+  return '<ol class="tp-list">' + out.join("") + '</ol>';
+}
+
+function buildPageBody(days){
+  var head = days[0] || {};
+  var title   = (head.title || "מסע ברדיטשוב לאומן תשפ״ז").trim();
+  var eyebrow = (head.eyebrow || "").trim();
+  var logo    = logoDataUrl();
+
+  var nav = [], sections = [];
+  for (var i=0;i<days.length;i++){
+    var d = days[i], n = i + 1, id = "tp-d" + n;
+    var label = esc(shortDay(d.day, n));
+    nav.push('<a href="#' + id + '" data-jump="' + id + '">' + label + '</a>');
+    sections.push(
+      '<section class="tp-day" id="' + id + '">' +
+        '<div class="tp-dayhead"><span class="tp-daynum">יום ' + n + '</span>' +
+        '<h2>' + esc(d.day || ("יום " + n)) + '</h2></div>' +
+        '<div class="tp-dayrule"></div>' +
+        dayBodyHtml(d.body) +
+      '</section>'
+    );
+  }
+
+  return '<div class="tp-page">' +
+    '<div class="tp-wrap">' +
+      '<header class="tp-hero">' +
+        '<img src="' + logo + '" alt="">' +
+        (eyebrow ? '<p class="tp-eyebrow">' + esc(eyebrow) + '</p>' : '') +
+        '<h1>' + esc(title) + '</h1>' +
+        '<p class="tp-lead">' + dayCount(days.length) + '</p>' +
+        '<div class="tp-rule"></div>' +
+      '</header>' +
+      '<nav class="tp-nav">' + nav.join("") + '</nav>' +
+      '<main>' + sections.join("") + '</main>' +
+      '<footer class="tp-foot">' +
+        '<a class="tp-brand" href="' + SITE_URL + '" target="_blank" rel="noopener">' +
+          BRAND_SVG + '<span class="tp-name">חיים על אוטומט</span>' +
+        '</a>' +
+        '<p class="tp-tel">מערכות חכמות לעסקים · 053-3404287</p>' +
+      '</footer>' +
+    '</div>' +
+  '</div>';
+}
+
+/* הלוגו יושב לצד הדף כקובץ, ולא בתוך הקישור */
+function logoDataUrl(){ return "logo.webp"; }
+
+function blank(msg){
+  document.getElementById("app").innerHTML =
+    '<div class="tp-blank">' +
+      '<img src="logo.webp" alt="">' +
+      '<h1>' + esc(PAGE_TITLE) + '</h1>' +
+      '<p>' + esc(msg) + '</p>' +
+      '<p><a href="' + SITE_URL + '">חיים על אוטומט</a></p>' +
+    '</div>';
+}
+
+/* ---- פתיחת המידע שנשלח בתוך הקישור ---- */
+function fromB64(s){
+  var b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  var out = new Uint8Array(b.length);
+  for (var i=0;i<b.length;i++) out[i] = b.charCodeAt(i);
+  return out;
+}
+
+async function unpack(raw){
+  var s = String(raw || "").replace(/^#/, "");
+  if (!s) return null;
+  var tag = s.charAt(0), bytes = fromB64(s.slice(1));
+  if (tag === "1"){
+    if (!window.DecompressionStream) throw new Error("no-inflate");
+    var ds = new DecompressionStream("deflate-raw");
+    var w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    bytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  } else if (tag !== "0"){
+    throw new Error("bad-tag");
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/* ---- סרגל הימים ---- */
+function wireNav(){
+  var nav = document.querySelector(".tp-nav");
+  if (!nav) return;
+  var links = [].slice.call(nav.querySelectorAll("a[data-jump]"));
+  var days = links.map(function(a){ return document.getElementById(a.getAttribute("data-jump")); });
+  if (!days.length) return;
+
+  var at = -1;
+  function mark(i){
+    if (i === at) return;
+    at = i;
+    for (var k=0;k<links.length;k++){
+      if (k === i){ links[k].className = "tp-on"; links[k].setAttribute("aria-current","true"); }
+      else { links[k].className = ""; links[k].removeAttribute("aria-current"); }
+    }
+  }
+  function spy(){
+    var edge = nav.offsetHeight + 12, i = 0;
+    for (var k=0;k<days.length;k++){
+      if (days[k] && days[k].getBoundingClientRect().top <= edge) i = k;
+    }
+    var doc = document.documentElement;
+    if (window.innerHeight + window.pageYOffset >= doc.scrollHeight - 4) i = days.length - 1;
+    mark(i);
+  }
+  var queued = false;
+  function onScroll(){
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function(){ queued = false; spy(); });
+  }
+  addEventListener("scroll", onScroll, { passive:true });
+  addEventListener("resize", onScroll);
+  spy();
+}
+
+function show(data){
+  if (!data || !data.d || !data.d.length){ blank(NO_DATA); return; }
+
+  var theme = data.th || "parchment";
+  var T = (theme === "custom")
+    ? buildCustomTheme(data.bg || "#F4EDDC", data.ac || "#8E7028")
+    : (THEMES[theme] || THEMES.parchment);
+
+  var days = data.d.map(function(x){
+    return {
+      title: data.t || PAGE_TITLE, eyebrow: data.e || "",
+      day: x.n || "", body: x.b || "",
+      theme: theme, bg: data.bg, ac: data.ac
+    };
+  });
+
+  document.getElementById("tp-css").textContent = pageCss(T);
+  document.getElementById("app").innerHTML = buildPageBody(days);
+  document.body.style.background = T.bgTop;
+
+  var tc = document.getElementById("tp-theme-color");
+  if (tc) tc.setAttribute("content", T.bgTop);
+  if (data.t) document.title = data.t;
+
+  wireNav();
+}
+
+var PAGE_TITLE = document.title;
+var NO_DATA = "התוכניה נפתחת מהקישור שנשלח בוואטסאפ. הקישור הזה חסר את החלק שמכיל את התוכן - כדאי לבקש מהמארגן את הקישור המלא.";
+
+unpack(location.hash)
+  .then(function(data){
+    if (!data){ blank(NO_DATA); return; }
+    show(data);
+  })
+  .catch(function(){
+    blank("לא הצלחנו לקרוא את התוכניה מהקישור. יכול להיות שהוא נחתך בדרך - כדאי לבקש מהמארגן לשלוח אותו שוב.");
+  });
+
+addEventListener("hashchange", function(){
+  unpack(location.hash).then(function(d){ if (d) show(d); }).catch(function(){});
+});
+
+})();
+</script>
+
+</body>
+</html>
