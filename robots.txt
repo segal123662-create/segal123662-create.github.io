@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://segal123662-create.github.io/sitemap.xml
