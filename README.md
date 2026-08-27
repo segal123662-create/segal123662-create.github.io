@@ -4,6 +4,8 @@
 
 - `index.html` - הדף עצמו
 - `demos/` - ההדגמות שנפתחות מתוכו
+- `masa/` - דף המסע
+- `kesef/` - מערכת לניהול כספים אישית (ראו `kesef/README.md`)
 
 הכתובת החיה: https://segal123662-create.github.io
 

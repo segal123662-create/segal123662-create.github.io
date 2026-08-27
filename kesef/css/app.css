@@ -1,0 +1,429 @@
+/* ============================================================
+   כספים · מערכת ניהול כספים אישית
+   גיליון הסגנון הראשי. ערכת הצבעים של החלק הגרפי נבדקה
+   מול המשטחים האמיתיים של האפליקציה (בהיר #ffffff, כהה #12283f).
+   ============================================================ */
+
+:root{
+  color-scheme: light;
+
+  /* מותג */
+  --navy:#1B3A5C; --navy-d:#0B1E33; --gold:#B8912B; --gold-lt:#D4AF37;
+  --teal:#12796E; --teal-lt:#2BB3A3;
+
+  /* משטחים וטקסט */
+  --page:#f5f8fa;
+  --surface-1:#ffffff;
+  --surface-2:#eef3f7;
+  --surface-3:#e3ebf1;
+  --text-primary:#16212c;
+  --text-secondary:#54646f;
+  --text-muted:#5f6e7a;      /* 4.9:1 על רקע העמוד - טקסט קטן חייב להיקרא */
+  --axis-label:#7d8b95;      /* כרומה של גרף בלבד, נשאר עדין במכוון */
+  --line:#dde5ec;
+  --line-strong:#c6d3dd;
+  --ring:rgba(11,30,51,.10);
+
+  /* סדרות בגרפים (סדר קבוע - לעולם לא מתחלף לפי דירוג) */
+  --series-1:#2a78d6;   /* הכנסות / סדרה יחידה */
+  --series-2:#eb6834;   /* הוצאות */
+  --series-1-soft:rgba(42,120,214,.14);
+  --series-2-soft:rgba(235,104,52,.14);
+
+  /* מצב (רק ל"טוב/רע" - אף פעם לא כסדרה) */
+  --status-good:#0ca30c;
+  --status-warning:#fab219;
+  --status-serious:#ec835a;
+  --status-critical:#d03b3b;
+  --good-text:#046b04;
+  --critical-text:#a52626;
+  --warning-text:#8a6000;
+
+  /* כרומה של גרפים */
+  --grid:#e6ecf1;
+  --axis:#c6d3dd;
+
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(11,30,51,.05), 0 8px 24px rgba(11,30,51,.06);
+  --shadow-lg:0 12px 40px rgba(11,30,51,.18);
+  --font:"Segoe UI",system-ui,-apple-system,Arial,Helvetica,sans-serif;
+}
+
+/* ערכה כהה: אותן שמונה מדרגות, מדורגות מחדש למשטח הכהה. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#0B1E33;
+    --surface-1:#12283f;
+    --surface-2:#17314c;
+    --surface-3:#1e3b59;
+    --text-primary:#f2f6fa;
+    --text-secondary:#a9bccd;
+    --text-muted:#8399ac;
+    --axis-label:#8399ac;
+    --line:#20405f;
+    --line-strong:#2c5077;
+    --ring:rgba(255,255,255,.10);
+    --series-1:#3987e5;
+    --series-2:#d95926;
+    --series-1-soft:rgba(57,135,229,.20);
+    --series-2-soft:rgba(217,89,38,.20);
+    --good-text:#3fc63f;
+    --critical-text:#f08b8b;
+    --warning-text:#f0c150;
+    --grid:#1d3956;
+    --axis:#2c5077;
+    --shadow:0 1px 2px rgba(0,0,0,.30), 0 8px 24px rgba(0,0,0,.30);
+    --shadow-lg:0 12px 40px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0B1E33;
+  --surface-1:#12283f;
+  --surface-2:#17314c;
+  --surface-3:#1e3b59;
+  --text-primary:#f2f6fa;
+  --text-secondary:#a9bccd;
+  --text-muted:#8399ac;
+  --axis-label:#8399ac;
+  --line:#20405f;
+  --line-strong:#2c5077;
+  --ring:rgba(255,255,255,.10);
+  --series-1:#3987e5;
+  --series-2:#d95926;
+  --series-1-soft:rgba(57,135,229,.20);
+  --series-2-soft:rgba(217,89,38,.20);
+  --good-text:#3fc63f;
+  --critical-text:#f08b8b;
+  --warning-text:#f0c150;
+  --grid:#1d3956;
+  --axis:#2c5077;
+  --shadow:0 1px 2px rgba(0,0,0,.30), 0 8px 24px rgba(0,0,0,.30);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text-primary);
+  font-family:var(--font);font-size:16px;line-height:1.6;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-.2px}
+p{margin:0 0 10px}
+a{color:var(--teal)}
+:root[data-theme="dark"] a,
+@media (prefers-color-scheme: dark){}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal-lt);outline-offset:2px;border-radius:8px}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.skip{position:absolute;right:-9999px;top:0;background:var(--navy-d);color:#fff;padding:12px 20px;z-index:200;border-radius:0 0 8px 0;font-weight:700}
+.skip:focus{right:0}
+
+/* ===================== מבנה ===================== */
+.app{max-width:1180px;margin:0 auto;padding:0 16px 96px}
+
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:linear-gradient(165deg,var(--navy) 0%,var(--navy-d) 100%);
+  color:#fff;box-shadow:0 2px 12px rgba(11,30,51,.18);
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.logo svg{width:36px;height:36px;flex:0 0 auto}
+.logo .nm{font-weight:700;font-size:17px;white-space:nowrap}
+.logo .sl{font-size:11.5px;color:#E9C75E;white-space:nowrap}
+.topbar .spacer{flex:1}
+.iconbtn{
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  color:#fff;border-radius:10px;min-width:42px;height:42px;padding:0 10px;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:15px;position:relative;
+}
+.iconbtn:hover{background:rgba(255,255,255,.18)}
+.iconbtn .badge{
+  position:absolute;top:-6px;inset-inline-start:-6px;background:var(--gold-lt);color:#241a02;
+  border-radius:999px;min-width:20px;height:20px;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;padding:0 5px;line-height:1;
+}
+.iconbtn .badge[hidden]{display:none}
+
+/* ניווט לשוניות */
+.tabs{
+  display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;
+  background:var(--surface-1);border-bottom:1px solid var(--line);
+  position:sticky;top:62px;z-index:55;
+}
+.tabs-in{max-width:1180px;margin:0 auto;padding:0 10px;display:flex;gap:2px;width:100%}
+.tab{
+  appearance:none;background:none;border:0;border-bottom:3px solid transparent;
+  padding:13px 14px;cursor:pointer;white-space:nowrap;color:var(--text-secondary);
+  font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:7px;
+}
+.tab:hover{color:var(--text-primary)}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--gold-lt)}
+:root[data-theme="dark"] .tab[aria-selected="true"]{color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#fff}}
+.tab .pill{
+  background:var(--status-critical);color:#fff;border-radius:999px;font-size:11.5px;
+  font-weight:700;min-width:19px;height:19px;display:inline-flex;align-items:center;
+  justify-content:center;padding:0 5px;line-height:1;
+}
+.tab .pill[hidden]{display:none}
+
+.panel{padding-top:20px}
+.panel[hidden]{display:none}
+.panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h2{font-size:22px}
+.panel-head .sub{color:var(--text-secondary);font-size:14px;margin:2px 0 0}
+
+/* ===================== כרטיסים ===================== */
+.card{
+  background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin-bottom:16px;
+}
+.card > h3{font-size:16.5px;margin-bottom:4px}
+.card > .card-note{color:var(--text-secondary);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;gap:16px}
+/* בלי זה פריט גריד לא מתכווץ מתחת לרוחב התוכן שלו, וכרטיס עם גרף רחב
+   דוחף את כל העמוד לגלילה אופקית במסך צר. */
+.grid > *{min-width:0}
+.grid.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.grid.k3,.grid.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  .grid.k2,.grid.k3{grid-template-columns:1fr}
+  /* ארבעה אריחי נתון בשתי שורות במקום ארבע - מסך טלפון שלם על מספר אחד
+     הוא בזבוז, והמספרים נשארים קריאים גם ברוחב חצי מסך */
+  .grid.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:13px 13px 11px}
+  .stat .val{font-size:24px}
+  .stat .val.sm{font-size:20px}
+  .stat .delta{font-size:12px}
+}
+@media(max-width:380px){.grid.k4{grid-template-columns:1fr}}
+
+/* אריחי נתון */
+.stat{
+  background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 16px 14px;box-shadow:var(--shadow);
+}
+.stat .lbl{font-size:13.5px;color:var(--text-secondary);font-weight:600}
+.stat .val{font-size:30px;font-weight:700;letter-spacing:-.6px;margin-top:4px;line-height:1.15}
+.stat .val.sm{font-size:25px}
+.stat .delta{margin-top:6px;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--text-secondary)}
+.delta .arrow{font-weight:700}
+.delta.up-good,.delta.down-good{color:var(--good-text)}
+.delta.up-bad,.delta.down-bad{color:var(--critical-text)}
+.stat .spark{margin-top:10px;height:34px}
+
+/* ===================== כפתורים וטפסים ===================== */
+.btn{
+  appearance:none;border:1px solid var(--line-strong);background:var(--surface-1);
+  color:var(--text-primary);border-radius:10px;padding:9px 15px;cursor:pointer;
+  font-size:14.5px;font-weight:600;min-height:42px;display:inline-flex;
+  align-items:center;justify-content:center;gap:7px;text-decoration:none;
+}
+.btn:hover{background:var(--surface-2)}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-primary:hover{background:#0f6b61}
+.btn-gold{background:var(--gold-lt);border-color:var(--gold);color:#241a02}
+.btn-gold:hover{background:#e5c458}
+.btn-ghost{background:transparent}
+.btn-danger{border-color:var(--status-critical);color:var(--critical-text)}
+.btn-danger:hover{background:rgba(208,59,59,.10)}
+.btn-sm{min-height:34px;padding:5px 11px;font-size:13.5px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+label{font-size:13.5px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px}
+input,select,textarea{
+  font:inherit;font-size:15px;width:100%;padding:9px 11px;min-height:42px;
+  border:1px solid var(--line-strong);border-radius:10px;
+  background:var(--surface-1);color:var(--text-primary);
+}
+input:disabled,select:disabled{background:var(--surface-2);color:var(--text-muted)}
+textarea{min-height:70px;resize:vertical}
+.field{margin-bottom:12px}
+.formgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.check{display:flex;align-items:flex-start;gap:9px;margin-bottom:10px}
+.check input{width:20px;height:20px;min-height:0;flex:0 0 auto;margin-top:2px}
+.check span{font-size:14.5px;font-weight:500;color:var(--text-primary)}
+.check .hint{display:block;font-size:12.5px;color:var(--text-secondary);font-weight:400}
+
+/* שורת סינון אחת מעל כל מה שהיא מסננת */
+.filters{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;
+  background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.filters .f{flex:1 1 150px;min-width:130px}
+.filters .f.grow{flex:2 1 220px}
+.filters label{margin-bottom:4px}
+
+/* ===================== גרפים ===================== */
+.chart-wrap{position:relative;overflow-x:auto}
+.chart-wrap svg{display:block;max-width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;font-size:13.5px;color:var(--text-secondary)}
+.legend .li{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.tt{
+  position:absolute;pointer-events:none;z-index:20;background:var(--surface-1);
+  border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow-lg);
+  padding:9px 11px;font-size:13px;min-width:130px;opacity:0;transform:translateY(-4px);
+  transition:opacity .12s ease;
+}
+.tt.on{opacity:1}
+.tt .t{font-weight:700;margin-bottom:5px;font-size:13.5px}
+.tt .r{display:flex;align-items:center;gap:7px;justify-content:space-between;gap:14px}
+.tt .r .k{display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary)}
+.tt .r .v{font-variant-numeric:tabular-nums;font-weight:600}
+.tablebtn{margin-top:10px}
+.tableview{margin-top:12px}
+.tableview[hidden]{display:none}
+
+/* ===================== טבלאות ===================== */
+.tablescroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.dt{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
+table.dt th,table.dt td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+table.dt th{
+  font-size:13px;color:var(--text-secondary);font-weight:700;position:sticky;top:0;
+  background:var(--surface-1);z-index:1;white-space:nowrap;
+}
+table.dt td.num,table.dt th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.dt tbody tr:hover{background:var(--surface-2)}
+table.dt .neg{color:var(--critical-text);font-weight:600}
+table.dt .pos{color:var(--good-text);font-weight:600}
+.rowbtns{display:flex;gap:5px;justify-content:flex-start}
+.empty{text-align:center;color:var(--text-secondary);padding:34px 16px}
+.empty .big{font-size:34px;display:block;margin-bottom:8px}
+
+/* תגיות */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:999px;padding:2px 10px;
+  font-size:12.5px;font-weight:600;color:var(--text-secondary);white-space:nowrap;
+}
+.chip.good{background:rgba(12,163,12,.12);border-color:rgba(12,163,12,.35);color:var(--good-text)}
+.chip.bad{background:rgba(208,59,59,.12);border-color:rgba(208,59,59,.35);color:var(--critical-text)}
+.chip.warn{background:rgba(250,178,25,.16);border-color:rgba(250,178,25,.45);color:var(--warning-text)}
+.chip.info{background:var(--series-1-soft);border-color:rgba(42,120,214,.35);color:var(--series-1)}
+
+/* ===================== מדדי תקציב ===================== */
+.meter{margin-bottom:15px}
+.meter .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14.5px}
+.meter .top .nm{font-weight:600}
+.meter .top .nums{font-variant-numeric:tabular-nums;color:var(--text-secondary);font-size:13.5px}
+.meter .track{
+  height:10px;border-radius:999px;background:var(--surface-3);margin-top:6px;
+  overflow:hidden;position:relative;
+}
+.meter .fill{height:100%;border-radius:999px;background:var(--series-1);transition:width .3s ease}
+.meter .fill.warn{background:var(--status-warning)}
+.meter .fill.over{background:var(--status-critical)}
+.meter .note{font-size:12.5px;color:var(--text-secondary);margin-top:4px;display:flex;align-items:center;gap:6px}
+
+/* ===================== התראות ===================== */
+.alert{
+  display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--surface-1);margin-bottom:10px;
+  border-inline-start:5px solid var(--text-muted);
+}
+.alert.unread{background:var(--surface-2)}
+.alert.sev-good{border-inline-start-color:var(--status-good)}
+.alert.sev-info{border-inline-start-color:var(--series-1)}
+.alert.sev-warning{border-inline-start-color:var(--status-warning)}
+.alert.sev-serious{border-inline-start-color:var(--status-serious)}
+.alert.sev-critical{border-inline-start-color:var(--status-critical)}
+.alert .ico{font-size:21px;line-height:1.2;flex:0 0 auto}
+.alert .bd{flex:1;min-width:0}
+.alert .ttl{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alert .txt{font-size:14px;color:var(--text-secondary);margin-top:3px}
+.alert .meta{font-size:12.5px;color:var(--text-muted);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.alert .dot{width:8px;height:8px;border-radius:50%;background:var(--status-critical);flex:0 0 auto}
+
+/* ===================== טיפים ===================== */
+.tip{
+  background:linear-gradient(160deg,var(--surface-1),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+  box-shadow:var(--shadow);position:relative;
+}
+.tip .kicker{font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+.tip h4{font-size:17px;margin:6px 0 6px}
+.tip p{font-size:14.5px;color:var(--text-secondary);margin:0 0 10px}
+.tip .save{font-weight:700;color:var(--good-text);font-size:14.5px}
+.tiplist .tip{margin-bottom:12px}
+
+/* ===================== חיובים קבועים ===================== */
+.rec{
+  display:flex;gap:14px;align-items:center;padding:13px 14px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--surface-1);margin-bottom:10px;flex-wrap:wrap;
+}
+.rec .nm{font-weight:700;font-size:15px}
+.rec .sub{font-size:12.5px;color:var(--text-secondary)}
+.rec .mid{flex:1 1 150px;min-width:0}
+.rec .amt{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec .spark{width:110px;height:34px;flex:0 0 auto}
+
+/* ===================== חלוניות ===================== */
+dialog{
+  border:1px solid var(--line);border-radius:16px;background:var(--surface-1);
+  color:var(--text-primary);padding:0;max-width:620px;width:calc(100% - 28px);
+  box-shadow:var(--shadow-lg);
+}
+dialog::backdrop{background:rgba(11,30,51,.55)}
+.dlg-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 18px;border-bottom:1px solid var(--line);
+}
+.dlg-head h3{font-size:18px}
+.dlg-body{padding:18px;max-height:min(70vh,620px);overflow:auto}
+.dlg-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.x{background:none;border:0;font-size:24px;cursor:pointer;line-height:1;color:var(--text-secondary);padding:4px 8px;border-radius:8px}
+.x:hover{background:var(--surface-2)}
+
+/* הודעת מערכת קופצת */
+.toast{
+  position:fixed;inset-inline-start:50%;transform:translateX(50%) translateY(140%);
+  bottom:22px;z-index:300;background:var(--navy-d);color:#fff;padding:12px 20px;
+  border-radius:12px;box-shadow:var(--shadow-lg);font-size:14.5px;font-weight:600;
+  transition:transform .25s ease;max-width:92vw;text-align:center;
+}
+.toast.on{transform:translateX(50%) translateY(0)}
+
+/* פס פרטיות */
+.privacy{
+  display:flex;gap:10px;align-items:flex-start;background:var(--series-1-soft);
+  border:1px solid rgba(42,120,214,.30);border-radius:var(--radius);padding:12px 14px;
+  font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;
+}
+.privacy strong{color:var(--text-primary)}
+
+.muted{color:var(--text-secondary)}
+.small{font-size:13px}
+.nowrap{white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+.mt0{margin-top:0}.mb0{margin-bottom:0}
+hr.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
+
+/* מדרגות ייבוא */
+.steps{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.step{
+  flex:1 1 120px;padding:9px 12px;border-radius:10px;background:var(--surface-2);
+  border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text-secondary);
+}
+.step.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.step.done{background:var(--surface-3);color:var(--text-primary)}
+
+@media print{
+  .topbar,.tabs,.btnrow,.filters,.iconbtn{display:none!important}
+  .card{break-inside:avoid;box-shadow:none}
+}

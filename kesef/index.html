@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>כספים · מערכת לניהול כספים אישית</title>
+<meta name="description" content="כל ההכנסות וההוצאות במקום אחד: פילוח לפי קטגוריה, זיהוי חיובים קבועים שעלו או ירדו, תקציב, התראות על כל התפתחות וטיפים לחיסכון. הנתונים נשמרים במכשיר שלך בלבד.">
+<meta name="theme-color" content="#0B1E33">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="כספים">
+<link rel="stylesheet" href="css/app.css">
+<script>
+  // ערכת הצבעים נקבעת לפני הציור כדי שלא תהיה הבזקה לבנה במצב כהה
+  try{
+    var t = JSON.parse(localStorage.getItem('kesef.state.v1') || '{}')?.settings?.theme;
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+  }catch(e){}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן הראשי</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="104" fill="rgba(255,255,255,.12)"/>
+        <g fill="#2BB3A3"><rect x="128" y="300" width="42" height="92" rx="12"/><rect x="192" y="256" width="42" height="136" rx="12"/></g>
+        <g fill="#D4AF37"><rect x="256" y="212" width="42" height="180" rx="12"/><rect x="320" y="152" width="42" height="240" rx="12"/></g>
+      </svg>
+      <div>
+        <div class="nm">כספים</div>
+        <div class="sl">כל שקל במקום אחד</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btn-add" title="הוספת תנועה חדשה">➕<span class="sr-only">הוספת תנועה</span></button>
+    <button class="iconbtn" id="btn-alerts" title="התראות ועדכונים" aria-label="התראות ועדכונים">🔔<span class="badge" id="badge-alerts" hidden>0</span></button>
+    <button class="iconbtn" id="btn-theme" title="החלפת ערכת צבעים" aria-label="החלפת ערכת צבעים">🌗</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="ניווט ראשי">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="dashboard"    aria-selected="true"  aria-controls="p-dashboard">📊 לוח מחוונים</button>
+    <button class="tab" role="tab" data-tab="transactions" aria-selected="false" aria-controls="p-transactions">📋 תנועות</button>
+    <button class="tab" role="tab" data-tab="recurring"    aria-selected="false" aria-controls="p-recurring">🔁 חיובים קבועים</button>
+    <button class="tab" role="tab" data-tab="budget"       aria-selected="false" aria-controls="p-budget">🎯 תקציב</button>
+    <button class="tab" role="tab" data-tab="alerts"       aria-selected="false" aria-controls="p-alerts">🔔 התראות<span class="pill" id="pill-alerts" hidden>0</span></button>
+    <button class="tab" role="tab" data-tab="tips"         aria-selected="false" aria-controls="p-tips">💡 טיפים</button>
+    <button class="tab" role="tab" data-tab="import"       aria-selected="false" aria-controls="p-import">📥 ייבוא נתונים</button>
+    <button class="tab" role="tab" data-tab="settings"     aria-selected="false" aria-controls="p-settings">⚙️ הגדרות</button>
+  </div>
+</nav>
+
+<main class="app" id="main">
+
+  <!-- ============ מסך פתיחה למי שאין לו נתונים ============ -->
+  <section class="card" id="onboard" hidden>
+    <h3>ברוך הבא. שלוש דקות והמערכת מכירה את הכסף שלך</h3>
+    <p class="card-note">אין כאן שרת ואין הרשמה. כל מה שתכניס נשמר בדפדפן הזה בלבד.</p>
+    <div class="grid k3">
+      <div>
+        <h4>1. הכנס נתונים</h4>
+        <p class="small muted">ייבוא קובץ CSV מהבנק או מחברת האשראי, או הוספה ידנית של תנועה.</p>
+        <button class="btn btn-primary btn-sm" data-goto="import">לייבוא קובץ</button>
+      </div>
+      <div>
+        <h4>2. המערכת מסווגת</h4>
+        <p class="small muted">כל תנועה מקבלת קטגוריה אוטומטית, וחיובים חוזרים מזוהים כמנויים.</p>
+        <button class="btn btn-sm" id="btn-demo">טעינת נתוני הדגמה</button>
+      </div>
+      <div>
+        <h4>3. אתה מקבל עדכונים</h4>
+        <p class="small muted">חיוב קבוע שעלה, חריגה מתקציב, עסקה חריגה — ואחת לשבוע טיפ לחיסכון.</p>
+        <button class="btn btn-sm" data-goto="settings">להפעלת התראות</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ לוח מחוונים ============ -->
+  <section class="panel" id="p-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+    <div class="panel-head">
+      <div>
+        <h2>לוח מחוונים</h2>
+        <p class="sub" id="dash-sub">התמונה המלאה של החודש</p>
+      </div>
+      <div class="btnrow">
+        <label class="sr-only" for="dash-month">חודש</label>
+        <select id="dash-month" style="width:auto;min-width:150px"></select>
+      </div>
+    </div>
+
+    <div class="grid k4" id="dash-stats"></div>
+
+    <div class="card" id="card-alerts-preview" hidden>
+      <h3>🔔 מה השתנה</h3>
+      <p class="card-note">ההתפתחויות החשובות מאז הפעם הקודמת.</p>
+      <div id="dash-alerts"></div>
+      <div class="btnrow"><button class="btn btn-sm" data-goto="alerts">לכל ההתראות</button></div>
+    </div>
+
+    <div class="card">
+      <h3>הכנסות מול הוצאות</h3>
+      <p class="card-note">שנים־עשר החודשים האחרונים. הזמן זורם משמאל לימין; העמודות הימניות הן החודש האחרון.</p>
+      <div class="legend" id="legend-months"></div>
+      <div class="chart-wrap" id="chart-months"></div>
+      <button class="btn btn-sm tablebtn" data-table="table-months" aria-expanded="false">הצגה כטבלה</button>
+      <div class="tableview" id="table-months" hidden></div>
+    </div>
+
+    <div class="grid k2">
+      <div class="card">
+        <h3>לאן הלך הכסף</h3>
+        <p class="card-note">פילוח ההוצאות של החודש הנבחר לפי קטגוריה.</p>
+        <div class="chart-wrap" id="chart-cats"></div>
+        <button class="btn btn-sm tablebtn" data-table="table-cats" aria-expanded="false">הצגה כטבלה</button>
+        <div class="tableview" id="table-cats" hidden></div>
+      </div>
+      <div class="card">
+        <h3>💡 טיפ התקופה</h3>
+        <p class="card-note">מבוסס על הנתונים שלך, לא על עצות כלליות.</p>
+        <div id="dash-tip"></div>
+      </div>
+    </div>
+
+    <div class="grid k2">
+      <div class="card">
+        <h3>חיובים קבועים בדרך</h3>
+        <p class="card-note">מה צפוי לרדת בשבועיים הקרובים.</p>
+        <div id="dash-upcoming"></div>
+      </div>
+      <div class="card">
+        <h3>ההוצאות הגדולות של החודש</h3>
+        <p class="card-note">חמש התנועות הגדולות ביותר.</p>
+        <div id="dash-top"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ תנועות ============ -->
+  <section class="panel" id="p-transactions" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>תנועות</h2>
+        <p class="sub" id="tx-sub">כל ההכנסות וההוצאות</p>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-primary btn-sm" id="btn-add-2">➕ תנועה חדשה</button>
+        <button class="btn btn-sm" id="btn-export-csv">⬇️ ייצוא ל-CSV</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="f grow">
+        <label for="f-search">חיפוש</label>
+        <input id="f-search" type="search" placeholder="שם בית עסק, הערה או סכום" autocomplete="off">
+      </div>
+      <div class="f">
+        <label for="f-from">מתאריך</label>
+        <input id="f-from" type="date">
+      </div>
+      <div class="f">
+        <label for="f-to">עד תאריך</label>
+        <input id="f-to" type="date">
+      </div>
+      <div class="f">
+        <label for="f-kind">סוג</label>
+        <select id="f-kind">
+          <option value="">הכול</option>
+          <option value="expense">הוצאות</option>
+          <option value="income">הכנסות</option>
+        </select>
+      </div>
+      <div class="f">
+        <label for="f-cat">קטגוריה</label>
+        <select id="f-cat"><option value="">כל הקטגוריות</option></select>
+      </div>
+      <div class="f">
+        <label for="f-acc">חשבון</label>
+        <select id="f-acc"><option value="">כל החשבונות</option></select>
+      </div>
+      <div class="f" style="flex:0 0 auto">
+        <button class="btn btn-sm" id="f-clear">ניקוי</button>
+      </div>
+    </div>
+
+    <div class="grid k4" id="tx-stats"></div>
+
+    <div class="card">
+      <div id="tx-table"></div>
+      <div class="btnrow" id="tx-more" hidden><button class="btn btn-sm" id="btn-more">הצגת עוד</button></div>
+    </div>
+  </section>
+
+  <!-- ============ חיובים קבועים ============ -->
+  <section class="panel" id="p-recurring" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>חיובים קבועים</h2>
+        <p class="sub">המערכת מזהה לבד חיובים שחוזרים במרווח קבוע, עוקבת אחרי הסכום שלהם ומתריעה כשהוא משתנה.</p>
+      </div>
+    </div>
+    <div class="grid k4" id="rec-stats"></div>
+    <div class="card">
+      <h3>הרשימה</h3>
+      <p class="card-note">הקו הקטן מציג את היסטוריית הסכומים. אפשר להתעלם מחיוב שזוהה בטעות.</p>
+      <div id="rec-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ תקציב ============ -->
+  <section class="panel" id="p-budget" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>תקציב חודשי</h2>
+        <p class="sub">קבע תקרה לקטגוריה ותקבל התראה ב-80% ובחריגה. השאר ריק כדי לא לתקצב.</p>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-sm" id="btn-budget-suggest">הצעה לפי הממוצע שלי</button>
+      </div>
+    </div>
+    <div class="grid k3" id="budget-stats"></div>
+    <div class="card">
+      <h3>מצב הקטגוריות בחודש הנוכחי</h3>
+      <div id="budget-meters"></div>
+    </div>
+    <div class="card">
+      <h3>הגדרת תקרות</h3>
+      <p class="card-note">הסכומים נשמרים מיד.</p>
+      <div id="budget-editor"></div>
+    </div>
+  </section>
+
+  <!-- ============ התראות ============ -->
+  <section class="panel" id="p-alerts" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>התראות ועדכונים</h2>
+        <p class="sub">כל התפתחות בכסף שלך: חיוב שעלה או ירד, חריגה, קפיצה בקטגוריה, חיוב כפול ועוד.</p>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-sm" id="btn-read-all">סימון הכול כנקרא</button>
+        <button class="btn btn-sm" id="btn-share-digest">📤 שליחת תקציר</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="f">
+        <label for="a-filter">הצגה</label>
+        <select id="a-filter">
+          <option value="active">פעילות</option>
+          <option value="unread">שלא נקראו</option>
+          <option value="all">הכול, כולל היסטוריה</option>
+        </select>
+      </div>
+      <div class="f">
+        <label for="a-sev">חומרה</label>
+        <select id="a-sev">
+          <option value="">הכול</option>
+          <option value="critical">דורש טיפול</option>
+          <option value="serious">חשוב</option>
+          <option value="warning">שווה מבט</option>
+          <option value="good">חדשות טובות</option>
+        </select>
+      </div>
+    </div>
+    <div id="alerts-list"></div>
+  </section>
+
+  <!-- ============ טיפים ============ -->
+  <section class="panel" id="p-tips" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>טיפים לייעול ולחיסכון</h2>
+        <p class="sub">טיפ חדש אחת לשבוע. הראשונים ברשימה מחושבים מהנתונים שלך.</p>
+      </div>
+      <div class="btnrow"><button class="btn btn-sm" id="btn-next-tip">🔄 טיפ אחר</button></div>
+    </div>
+    <div class="card">
+      <h3>הטיפ הנוכחי</h3>
+      <div id="tips-current"></div>
+    </div>
+    <div class="card">
+      <h3>כל הטיפים</h3>
+      <p class="card-note">אפשר לשמור טיפ לעצמך או להסתיר טיפ שלא רלוונטי.</p>
+      <div class="tiplist" id="tips-all"></div>
+    </div>
+  </section>
+
+  <!-- ============ ייבוא ============ -->
+  <section class="panel" id="p-import" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>ייבוא נתונים</h2>
+        <p class="sub">הדרך המהירה למלא את המערכת: ייצוא CSV מהאזור האישי בבנק או בחברת האשראי, וגרירה לכאן.</p>
+      </div>
+    </div>
+
+    <div class="privacy">
+      <span>🔒</span>
+      <div>
+        <strong>הקובץ לא עוזב את המחשב שלך.</strong>
+        אין כאן שרת. הקריאה נעשית בדפדפן והנתונים נשמרים מקומית. כדי לעבור מכשיר — ייצא גיבוי בהגדרות.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>1. בחירת קובץ</h3>
+      <p class="card-note">נתמכים קובצי CSV מבנק לאומי, הפועלים, דיסקונט, מזרחי, ישראכרט, כאל ומקס — וכל קובץ CSV אחר.</p>
+      <div class="formgrid">
+        <div class="field">
+          <label for="imp-file">קובץ CSV</label>
+          <input id="imp-file" type="file" accept=".csv,.txt,text/csv" style="padding:7px">
+        </div>
+        <div class="field">
+          <label for="imp-account">לאיזה חשבון לשייך</label>
+          <select id="imp-account"></select>
+        </div>
+      </div>
+      <details>
+        <summary class="small muted" style="cursor:pointer">או הדבקה ידנית של הטקסט</summary>
+        <div class="field" style="margin-top:10px">
+          <label for="imp-paste">הדבק כאן את תוכן הקובץ</label>
+          <textarea id="imp-paste" rows="5" placeholder="תאריך,תיאור,סכום&#10;01/08/2026,שופרסל,-234.90"></textarea>
+        </div>
+        <button class="btn btn-sm" id="btn-paste-go">קריאת הטקסט</button>
+      </details>
+    </div>
+
+    <div class="card" id="imp-map-card" hidden>
+      <h3>2. התאמת עמודות</h3>
+      <p class="card-note">המערכת ניחשה לבד. אם משהו לא במקום, תקן כאן.</p>
+      <div class="formgrid" id="imp-map"></div>
+      <div class="field" style="max-width:340px">
+        <label for="imp-sign">איך לקרוא את הסימן של הסכום</label>
+        <select id="imp-sign">
+          <option value="auto">אוטומטי</option>
+          <option value="negative-expense">מינוס = הוצאה (דוח עו״ש)</option>
+          <option value="positive-expense">כל שורה היא הוצאה (דוח אשראי)</option>
+        </select>
+      </div>
+      <h4 style="margin-top:14px;font-size:15px">תצוגה מקדימה</h4>
+      <div id="imp-preview"></div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn btn-primary" id="btn-import-go">ייבוא התנועות</button>
+        <button class="btn btn-ghost" id="btn-import-cancel">ביטול</button>
+      </div>
+    </div>
+
+    <div class="card" id="imp-result-card" hidden>
+      <h3>3. סיכום הייבוא</h3>
+      <div id="imp-result"></div>
+    </div>
+
+    <div class="card">
+      <h3>גיבוי ושחזור</h3>
+      <p class="card-note">קובץ הגיבוי מכיל את הכול: תנועות, תקציבים, כללי סיווג והתראות. שמור אותו במקום בטוח.</p>
+      <div class="btnrow">
+        <button class="btn" id="btn-backup">⬇️ הורדת גיבוי</button>
+        <label class="btn" for="restore-file" style="cursor:pointer">⬆️ שחזור מגיבוי</label>
+        <input id="restore-file" type="file" accept=".json,application/json" class="sr-only">
+        <button class="btn btn-sm" id="btn-demo-2">טעינת נתוני הדגמה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ הגדרות ============ -->
+  <section class="panel" id="p-settings" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>הגדרות</h2>
+        <p class="sub">כאן מכווננים מתי המערכת מתריעה ובאיזו רגישות.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔔 התראות</h3>
+      <p class="card-note">איך מקבלים עדכון על התפתחות בלי לפתוח את המערכת.</p>
+      <div class="check">
+        <input type="checkbox" id="set-notif">
+        <span>שליחת התראות דפדפן
+          <span class="hint">נדרש אישור חד־פעמי של הדפדפן. ההתראות נשלחות לכל היותר אחת לשש שעות, ורק על התפתחות שלא נקראה.</span>
+        </span>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-sm" id="btn-test-notif">שליחת התראת בדיקה</button>
+        <button class="btn btn-sm" id="btn-install">📲 התקנה כאפליקציה</button>
+      </div>
+      <p class="small muted" id="notif-status" style="margin-top:10px"></p>
+      <hr class="sep">
+      <h4 style="font-size:15px">תקציר לשליחה עצמית</h4>
+      <p class="small muted">אפשר לשלוח לעצמך תקציר לוואטסאפ או למייל בכל רגע, וגם להוסיף תזכורת שבועית ביומן.</p>
+      <div class="btnrow">
+        <button class="btn btn-sm" id="btn-digest-wa">💬 וואטסאפ</button>
+        <button class="btn btn-sm" id="btn-digest-mail">✉️ מייל</button>
+        <button class="btn btn-sm" id="btn-digest-copy">📋 העתקה</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎚️ רגישות ההתראות</h3>
+      <div class="formgrid">
+        <div class="field">
+          <label for="set-pct">שינוי מינימלי בחיוב קבוע (%)</label>
+          <input id="set-pct" type="number" min="1" max="100" step="1">
+        </div>
+        <div class="field">
+          <label for="set-abs">שינוי מינימלי בשקלים</label>
+          <input id="set-abs" type="number" min="1" max="500" step="1">
+        </div>
+        <div class="field">
+          <label for="set-spike">קפיצה בקטגוריה שמצדיקה התראה (%)</label>
+          <input id="set-spike" type="number" min="5" max="200" step="5">
+        </div>
+        <div class="field">
+          <label for="set-unusual">עסקה חריגה: פי כמה מהרגיל</label>
+          <input id="set-unusual" type="number" min="1.5" max="10" step="0.5">
+        </div>
+        <div class="field">
+          <label for="set-stale">תזכורת לעדכון נתונים אחרי (ימים)</label>
+          <input id="set-stale" type="number" min="3" max="90" step="1">
+        </div>
+        <div class="field">
+          <label for="set-tipdays">טיפ חדש כל (ימים)</label>
+          <input id="set-tipdays" type="number" min="1" max="60" step="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎨 תצוגה</h3>
+      <div class="field" style="max-width:280px">
+        <label for="set-theme">ערכת צבעים</label>
+        <select id="set-theme">
+          <option value="auto">לפי המכשיר</option>
+          <option value="light">בהירה</option>
+          <option value="dark">כהה</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🏦 חשבונות וכרטיסים</h3>
+      <p class="card-note">כדי להפריד בין עו״ש לכרטיסי אשראי שונים.</p>
+      <div id="acc-list"></div>
+      <div class="formgrid" style="max-width:520px">
+        <div class="field">
+          <label for="acc-name">שם החשבון</label>
+          <input id="acc-name" placeholder="למשל: ויזה לאומי 1234">
+        </div>
+        <div class="field">
+          <label for="acc-type">סוג</label>
+          <select id="acc-type"><option value="bank">חשבון בנק</option><option value="card">כרטיס אשראי</option><option value="cash">מזומן</option></select>
+        </div>
+      </div>
+      <button class="btn btn-sm" id="btn-add-acc">הוספה</button>
+    </div>
+
+    <div class="card">
+      <h3>🔗 חיבור לבנק ולחברת האשראי</h3>
+      <p class="card-note">מה אפשר היום, ומה דורש שלב נוסף.</p>
+      <div id="bank-connect"></div>
+    </div>
+
+    <div class="card">
+      <h3>🗑️ מחיקת נתונים</h3>
+      <p class="card-note">פעולה בלתי הפיכה. כדאי להוריד גיבוי לפני.</p>
+      <div class="btnrow">
+        <button class="btn btn-sm" id="btn-backup-2">⬇️ הורדת גיבוי</button>
+        <button class="btn btn-danger btn-sm" id="btn-wipe">מחיקת כל הנתונים</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app" style="padding-bottom:40px">
+  <hr class="sep">
+  <p class="small muted">
+    כספים · מערכת לניהול כספים אישית. הנתונים נשמרים בדפדפן הזה בלבד ואינם נשלחים לשום שרת.
+    נבנה על ידי <a href="../">חיים על אוטומט</a>.
+  </p>
+</footer>
+
+<!-- ============ חלונית תנועה ============ -->
+<dialog id="dlg-tx">
+  <form method="dialog">
+    <div class="dlg-head">
+      <h3 id="dlg-tx-title">תנועה חדשה</h3>
+      <button class="x" value="cancel" aria-label="סגירה">×</button>
+    </div>
+    <div class="dlg-body">
+      <div class="formgrid">
+        <div class="field">
+          <label for="tx-kind">סוג</label>
+          <select id="tx-kind"><option value="expense">הוצאה</option><option value="income">הכנסה</option></select>
+        </div>
+        <div class="field">
+          <label for="tx-date">תאריך</label>
+          <input id="tx-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="tx-amount">סכום (₪)</label>
+          <input id="tx-amount" type="number" min="0" step="0.01" required inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="tx-merchant">בית עסק / תיאור</label>
+          <input id="tx-merchant" required autocomplete="off" list="merchant-list">
+          <datalist id="merchant-list"></datalist>
+        </div>
+        <div class="field">
+          <label for="tx-cat">קטגוריה</label>
+          <select id="tx-cat"></select>
+        </div>
+        <div class="field">
+          <label for="tx-acc">חשבון</label>
+          <select id="tx-acc"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tx-note">הערה</label>
+        <input id="tx-note" autocomplete="off">
+      </div>
+      <p class="small muted" id="tx-hint"></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-primary" id="btn-tx-save" value="save">שמירה</button>
+      <button class="btn btn-ghost" value="cancel">ביטול</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-danger btn-sm" id="btn-tx-del" value="delete" hidden>מחיקה</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ חלונית אישור ============ -->
+<dialog id="dlg-confirm">
+  <form method="dialog">
+    <div class="dlg-head"><h3 id="cf-title">אישור</h3><button class="x" value="no" aria-label="סגירה">×</button></div>
+    <div class="dlg-body"><p id="cf-text"></p></div>
+    <div class="dlg-foot">
+      <button class="btn btn-danger" value="yes" id="cf-yes">אישור</button>
+      <button class="btn btn-ghost" value="no">ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ חלונית תקציר ============ -->
+<dialog id="dlg-digest">
+  <form method="dialog">
+    <div class="dlg-head"><h3>תקציר לשליחה</h3><button class="x" value="close" aria-label="סגירה">×</button></div>
+    <div class="dlg-body">
+      <p class="small muted">הטקסט מוכן. אפשר לשלוח לוואטסאפ, למייל, או פשוט להעתיק.</p>
+      <textarea id="digest-text" rows="12" readonly></textarea>
+    </div>
+    <div class="dlg-foot">
+      <a class="btn btn-primary" id="digest-wa" target="_blank" rel="noopener">💬 וואטסאפ</a>
+      <a class="btn" id="digest-mail">✉️ מייל</a>
+      <button class="btn" id="digest-copy" type="button">📋 העתקה</button>
+      <button class="btn btn-ghost" value="close">סגירה</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
