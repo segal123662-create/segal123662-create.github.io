@@ -310,11 +310,12 @@
 
     <div class="card">
       <h3>1. בחירת קובץ</h3>
-      <p class="card-note">נתמכים קובצי CSV מבנק לאומי, הפועלים, דיסקונט, מזרחי, ישראכרט, כאל ומקס — וכל קובץ CSV אחר.</p>
+      <p class="card-note">נתמכים קובצי CSV מבנק לאומי, הפועלים, דיסקונט, מזרחי, ישראכרט, כאל ומקס — וכל קובץ CSV אחר.
+        וגם קובץ JSON מכל שירות חיצוני, כולל מבנה Berlin Group / Open Banking.</p>
       <div class="formgrid">
         <div class="field">
-          <label for="imp-file">קובץ CSV</label>
-          <input id="imp-file" type="file" accept=".csv,.txt,text/csv" style="padding:7px">
+          <label for="imp-file">קובץ CSV או JSON</label>
+          <input id="imp-file" type="file" accept=".csv,.txt,.json,text/csv,application/json" style="padding:7px">
         </div>
         <div class="field">
           <label for="imp-account">לאיזה חשבון לשייך</label>
@@ -325,9 +326,33 @@
         <summary class="small muted" style="cursor:pointer">או הדבקה ידנית של הטקסט</summary>
         <div class="field" style="margin-top:10px">
           <label for="imp-paste">הדבק כאן את תוכן הקובץ</label>
-          <textarea id="imp-paste" rows="5" placeholder="תאריך,תיאור,סכום&#10;01/08/2026,שופרסל,-234.90"></textarea>
+          <textarea id="imp-paste" rows="5" placeholder="תאריך,תיאור,סכום&#10;01/08/2026,שופרסל,-234.90&#10;&#10;או JSON: [{&quot;date&quot;:&quot;2026-08-01&quot;,&quot;merchantName&quot;:&quot;שופרסל&quot;,&quot;amount&quot;:-234.9}]"></textarea>
         </div>
         <button class="btn btn-sm" id="btn-paste-go">קריאת הטקסט</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>חיבור אוטומטי דרך JSON</h3>
+      <p class="card-note">כל מקור שיודע להוציא JSON יכול להזרים לכאן תנועות — שירות Open Banking, סקריפט שרץ אצלך, או ייצוא מאפליקציה אחרת.</p>
+      <details>
+        <summary class="small muted" style="cursor:pointer">המבנה שהמערכת קולטת</summary>
+        <p class="small" style="margin-top:10px">מערך ישיר, או אובייקט עם <code>transactions</code> / <code>data</code> / <code>items</code> / <code>accounts</code>.
+          נתמך גם המבנה של Berlin Group (<code>transactions.booked</code> ו-<code>transactions.pending</code>).</p>
+        <pre dir="ltr" style="overflow-x:auto;background:var(--surface-2);padding:12px;border-radius:10px;font-size:13px;line-height:1.6">[
+  {
+    "date": "2026-08-27",
+    "amount": -234.90,
+    "merchantName": "שופרסל דיל",
+    "category": "groceries",
+    "note": "כרטיס 1234"
+  }
+]</pre>
+        <p class="small muted">שמות שדה נרדפים מזוהים לבד: לתאריך גם <code>bookingDate</code>, <code>valueDate</code>, <code>transactionDate</code> וחותמת זמן;
+          לסכום גם <code>transactionAmount</code> (כולל המבנה המקונן <code>{"amount":"-12.30","currency":"ILS"}</code>) ו-<code>debitAmount</code>/<code>creditAmount</code>;
+          לשם גם <code>creditorName</code>, <code>payee</code>, <code>description</code>.
+          כיוון התנועה נקבע לפי <code>creditDebitIndicator</code> אם קיים, ואחרת לפי הסימן של הסכום.</p>
+        <p class="small muted">מטבע זר נקלט כמו שהוא, בלי המרה. כפילויות מדולגות בדיוק כמו בייבוא CSV.</p>
       </details>
     </div>
 

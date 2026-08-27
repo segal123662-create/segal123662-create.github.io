@@ -18,6 +18,7 @@ import { currentTip, nextTip, allTips, dismissTip, toggleSaveTip, isSaved } from
 import { monthlyColumns, categoryBars, sparkline, legend } from './charts.js';
 import * as N from './notify.js';
 import { parseCSV, findHeaderRow, autoMap, buildRows, guessSignMode, parseAmount, parseDate } from './csv.js';
+import { looksLikeJSON, isBackup, parseFeed } from './feed.js';
 
 /* ---------------- עזרים ---------------- */
 
@@ -580,9 +581,13 @@ function renderSettings(){
     <p><strong>למה אין כאן חיבור אוטומטי לבנק:</strong> משיכה אוטומטית של תנועות דורשת שרת שמחזיק את ההרשאה מול הבנק,
     ורישיון של "ספק שירות מידע פיננסי" מרשות שוק ההון לפי חוק שירות מידע פיננסי. אתר סטטי לא יכול לעשות את זה,
     וגם לא כדאי שיעשה — זה היה אומר שהסיסמאות שלך יושבות אצל מישהו.</p>
-    <p><strong>אם בכל זאת רוצים אוטומציה מלאה:</strong> אפשר לחבר את המערכת לשירות סליקת מידע מורשה
-    (Open Banking) דרך שרת ייעודי, או להוסיף אוטומציה שמורידה את קובץ ה-CSV ומייבאת אותו לבד.
-    זה שינוי ארכיטקטורה, לא הגדרה — <a href="../#contact">דברו איתנו</a> וזה ייבנה.</p>`;
+    <p><strong>אבל יש נקודת חיבור מוכנה:</strong> מסך הייבוא קולט גם JSON, כולל המבנה של
+    Berlin Group / Open Banking. כל רכיב צד־שרת שמושך תנועות מהספק וכותב קובץ JSON —
+    פונקציה ללא שרת, סקריפט שרץ על המחשב, או אוטומציה מתוזמנת — מזרים ישירות לכאן,
+    עם דילוג אוטומטי על כפילויות. המפתחות נשארים שם, והמערכת הזאת נשארת בלי סודות.</p>
+    <p><strong>מה שלא ייכנס לכאן לעולם:</strong> <code>client_secret</code> או מפתח API.
+    אתר סטטי מגיש את כל הקוד שלו לכל מי שנכנס אליו — מפתח שנכתב כאן גלוי בכלי הפיתוח
+    ובהיסטוריית הקוד הפומבית. זו לא החמרה, זו פשוט הדרך שבה דפדפנים עובדים.</p>`;
 }
 
 /* ============================================================
@@ -602,7 +607,49 @@ const MAP_FIELDS = [
   ['note', 'הערה'],
 ];
 
+/** מפצל בין קובץ CSV לקובץ JSON שהגיע ממקור חיצוני. */
 function startImport(text){
+  if (looksLikeJSON(text)) return startJsonImport(text);
+  return startCsvImport(text);
+}
+
+/**
+ * ייבוא מ-JSON: פלט של שירות Open Banking, של סקריפט שרץ אצל המשתמש,
+ * או ייצוא מאפליקציה אחרת. אין כאן שלב מיפוי עמודות - השדות מזוהים לפי שמם.
+ */
+function startJsonImport(text){
+  let payload;
+  try{ payload = JSON.parse(text); }
+  catch(err){ toast('הקובץ אינו JSON תקין'); return; }
+
+  if (isBackup(payload)){
+    toast('זה קובץ גיבוי של המערכת — השתמש בכפתור "שחזור מגיבוי"');
+    return;
+  }
+
+  const { rows, skipped, source, warnings } = parseFeed(payload);
+  if (!rows.length){
+    $('#imp-map-card').hidden = false;
+    $('#imp-map').innerHTML = '';
+    $('#imp-preview').innerHTML = `<div class="empty"><span class="big">⚠️</span>
+      לא זוהתה אף תנועה בקובץ.</div>` +
+      warnings.map(w => `<p class="small muted">${esc(w)}</p>`).join('');
+    $('#btn-import-go').disabled = true;
+    return;
+  }
+
+  ui.imp = { kind:'json', parsed:rows, skipped, source, warnings };
+  $('#imp-map').innerHTML = `<p class="small muted" style="grid-column:1/-1;margin:0">
+    זוהה מבנה <strong>${esc(source || 'לא ידוע')}</strong> · ${plain(rows.length)} תנועות.
+    שמות השדות זוהו אוטומטית, אין צורך במיפוי עמודות.</p>`;
+  $('#imp-sign').closest('.field').hidden = true;
+  $('#imp-map-card').hidden = false;
+  $('#imp-result-card').hidden = true;
+  previewImport();
+  $('#imp-map-card').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function startCsvImport(text){
   let rows;
   try{ rows = parseCSV(text); }
   catch(err){ toast('לא הצלחתי לקרוא את הקובץ'); return; }
@@ -612,7 +659,7 @@ function startImport(text){
   const headers = rows[headerIdx];
   const map = autoMap(headers);
   const signMode = guessSignMode(rows, headerIdx, map);
-  ui.imp = { rows, headerIdx, headers, map, signMode };
+  ui.imp = { kind:'csv', rows, headerIdx, headers, map, signMode };
 
   $('#imp-map').innerHTML = MAP_FIELDS.map(([field, label]) => `
     <div class="field">
@@ -623,6 +670,7 @@ function startImport(text){
       </select>
     </div>`).join('');
   $('#imp-sign').value = signMode;
+  $('#imp-sign').closest('.field').hidden = false;
   $('#imp-map-card').hidden = false;
   $('#imp-result-card').hidden = true;
   previewImport();
@@ -642,9 +690,11 @@ function readMapFromUI(){
 
 function previewImport(){
   if (!ui.imp) return;
-  const map = readMapFromUI();
-  const { rows: parsed } = buildRows(ui.imp.rows, ui.imp.headerIdx, map, { signMode:ui.imp.signMode });
-  ui.imp.parsed = parsed;
+  if (ui.imp.kind === 'csv'){
+    const map = readMapFromUI();
+    ui.imp.parsed = buildRows(ui.imp.rows, ui.imp.headerIdx, map, { signMode:ui.imp.signMode }).rows;
+  }
+  const parsed = ui.imp.parsed || [];
 
   if (!parsed.length){
     $('#imp-preview').innerHTML = `<div class="empty"><span class="big">⚠️</span>
@@ -669,6 +719,7 @@ function previewImport(){
   const dates = parsed.map(r => r.date).sort();
 
   $('#imp-preview').innerHTML = `
+    ${(ui.imp.warnings || []).map(w => `<p class="small muted">⚠️ ${esc(w)}</p>`).join('')}
     <div class="grid k4" style="margin-bottom:12px">
       ${statTile({ label:'שורות שזוהו', value:plain(parsed.length), small:true })}
       ${statTile({ label:'חדשות לייבוא', value:plain(parsed.length - dupes), small:true,
@@ -1088,6 +1139,7 @@ function bind(){
   $('#btn-import-go').addEventListener('click', commitImport);
   $('#btn-import-cancel').addEventListener('click', () => {
     ui.imp = null; $('#imp-map-card').hidden = true; $('#imp-file').value = '';
+    $('#imp-sign').closest('.field').hidden = false;
   });
 
   for (const id of ['#btn-backup','#btn-backup-2']){
